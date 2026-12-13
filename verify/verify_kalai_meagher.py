@@ -14,7 +14,7 @@
 # limitations under the License.
 """Standalone certificate verifier for intersecting families of polygon triangulations.
 
-Uses only the Python 3 standard library (`fractions`, `gzip`, `json`, `math`, `pathlib`, `sys`)
+Uses only the Python 3 standard library (`fractions`, `gzip`, `itertools`, `json`, `math`, `pathlib`, `sys`)
 and the relative compressed certificate bundle `./certificates.json.gz`.
 
 Checks:
@@ -22,24 +22,31 @@ Checks:
      constructed directly from the mathematical specification matching `Challenge.lean`.
   2. Catalan triangulation counts C_{n-2} and ear-star counts C_{n-3} for 4 <= n <= 10.
   3. All 7 static D_n-peeled EKR and ear-star equality certificates (4 <= n <= 10).
-  4. All 3 static D_n-peeled Hilton-Milner certificates (n = 6, 7, 8: values 4, 11, 32).
+  4. All 3 static D_n-peeled Hilton-Milner certificates (n = 6, 7, 8: values 4, 11, 32)
+     plus the explicit 107-element non-star 9-gon witness (HM(9) >= 107).
   5. All 5 exact rational primal and irreducible dual fractional-clique certificates
-     (n = 4..8: values 1, 5/2, 6, 63/4, 133/3).
+     (n = 4..8: values 1, 5/2, 6, 63/4, 133/3), G_n degree spans, and global smallest
+     dual support sizes (1, 5, 6) at n = 4, 5, 6.
   6. Nine negative-control tamper checks confirming corrupted certificates are rejected.
 """
 
 from fractions import Fraction
 import gzip
+import itertools
 import json
 import math
 from pathlib import Path
 import sys
 
 sys.setrecursionlimit(25000)
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 
 CERT_BUNDLE = Path(__file__).resolve().parent / "certificates.json.gz"
 
 EXPECTED_HM = {6: 4, 7: 11, 8: 32}
+EXPECTED_DEGREE_SPAN = {4: (0, 0), 5: (2, 2), 6: (8, 9), 7: (27, 30), 8: (89, 105)}
+EXPECTED_ACTIVE_DISJOINT_COUNT = {4: 1, 5: 5, 6: 15}
 EXPECTED_OMEGA_F = {
     4: Fraction(1, 1),
     5: Fraction(5, 2),
@@ -564,6 +571,46 @@ def verify_hm_certificate(
     }
 
 
+def verify_hm9_lower_bound_witness(cached_universe: dict) -> dict:
+    """Verify explicit 107-element non-star intersecting witness W_9 in T_9 (HM(9) >= 107)."""
+    if 9 not in cached_universe:
+        cached_universe[9] = enumerate_all_triangulations_from_chords(9)
+    all_chords, universe_tris = cached_universe[9]
+    require(len(all_chords) == 27 and len(universe_tris) == 429, "Unexpected n=9 chord/triangulation counts")
+
+    t0 = frozenset({(0, 3), (0, 5), (0, 7), (1, 3), (3, 5), (5, 7)})
+    require(is_triangulation(9, t0) and t0 in universe_tris, "Seed triangulation T_0 is not in T_9")
+    ear = (0, 2)
+    require(is_ear(9, ear) and ear not in t0, "Ear (0, 2) invalid or unexpectedly in T_0")
+
+    star_hits = sorted(
+        (tri for tri in universe_tris if ear in tri and not tri.isdisjoint(t0)),
+        key=lambda tri: sorted(tri),
+    )
+    require(len(star_hits) == 106, f"Expected 106 Star_9((0, 2)) neighbors of T_0, got {len(star_hits)}")
+    w9 = [t0] + star_hits
+    require(len(w9) == 107 and len(set(w9)) == 107, "Expected |W_9| = 107 distinct triangulations")
+
+    for i_a in range(len(w9)):
+        for i_b in range(i_a + 1, len(w9)):
+            require(not w9[i_a].isdisjoint(w9[i_b]), f"Disjoint pair ({i_a}, {i_b}) in W_9")
+
+    for ch in all_chords:
+        require(any(ch not in tri for tri in w9), f"Chord {ch} belongs to every member of W_9")
+    common_chords = set(w9[0]).intersection(*w9[1:])
+    require(len(common_chords) == 0, f"W_9 shares common chords {common_chords}")
+
+    return {
+        "n": 9,
+        "M": len(universe_tris),
+        "chords": len(all_chords),
+        "ear": list(ear),
+        "star_neighbors": len(star_hits),
+        "hm_lower_bound": len(w9),
+        "common_chords": len(common_chords),
+    }
+
+
 # ============================================================================
 # 5. Primal and Irreducible Dual Fractional-Clique Certificates (n = 4..8)
 # ============================================================================
@@ -626,8 +673,15 @@ def verify_fractional_clique_certificate(
     check_expected_value: bool = True,
 ) -> dict:
     require(cert.get("schema") == "kalai_meagher_fractional_clique_primal_dual_v1", "Invalid omega_f schema tag")
-    n, _chords, tris_sets, _nbrs = verify_common_triangulation_table(cert, cached_universe)
+    n, _chords, tris_sets, nbrs = verify_common_triangulation_table(cert, cached_universe)
     num_tris = len(tris_sets)
+    degs = [len(nb) for nb in nbrs]
+    deg_span = [min(degs), max(degs)]
+    if check_expected_value and n in EXPECTED_DEGREE_SPAN:
+        require(
+            tuple(deg_span) == EXPECTED_DEGREE_SPAN[n],
+            f"Expected G_{n} degree span {list(EXPECTED_DEGREE_SPAN[n])}, got {deg_span}",
+        )
     omega_f = parse_reduced_fraction(cert["omega_f"])
     if check_expected_value and n in EXPECTED_OMEGA_F:
         require(omega_f == EXPECTED_OMEGA_F[n], f"Expected omega_f({n})={EXPECTED_OMEGA_F[n]}, got {omega_f}")
@@ -662,11 +716,14 @@ def verify_fractional_clique_certificate(
 
     all_disjoint = enumerate_all_disjoint_sets_from_chord_sets(tris_sets)
     max_primal_disjoint_sum = Fraction(0, 1)
+    active_disjoint: list[list[int]] = []
     for ind in all_disjoint:
         s_val = sum((x_vec[u] for u in ind), Fraction(0, 1))
         require(s_val <= Fraction(1, 1), f"Primal constraint violated on disjoint set {ind}: sum={s_val} > 1")
         if s_val > max_primal_disjoint_sum:
             max_primal_disjoint_sum = s_val
+        if s_val == Fraction(1, 1):
+            active_disjoint.append(list(ind))
 
     d_cert = cert["dual_certificate"]
     cover = d_cert["cover"]
@@ -721,6 +778,36 @@ def verify_fractional_clique_certificate(
         f"Dual incidence matrix rank {col_rank} < support size {len(cover)}",
     )
 
+    # At n = 4, 5, 6, verify algebraically over Q that `len(cover)` (1, 5, 6) is the
+    # global smallest support cardinality among all dual covers attaining omega_f(G_n):
+    # complementary slackness against x_u > 0 restricts any attaining dual support to
+    # `active_disjoint` (sets with primal sum 1) and forces A_sub y = 1; any solution of
+    # size <= s - 1 extends by zero-padding to an (s - 1)-subset covering all M vertices.
+    smallest_dual_support_verified = False
+    if n <= 6:
+        if check_expected_value and n in EXPECTED_ACTIVE_DISJOINT_COUNT:
+            require(
+                len(active_disjoint) == EXPECTED_ACTIVE_DISJOINT_COUNT[n],
+                f"Expected {EXPECTED_ACTIVE_DISJOINT_COUNT[n]} active disjoint sets at n={n}, got {len(active_disjoint)}",
+            )
+        require(len(active_disjoint) >= len(cover), f"Active disjoint count < dual cover size at n={n}")
+        active_masks = [sum(1 << u for u in ind) for ind in active_disjoint]
+        full_mask = (1 << num_tris) - 1
+        ones_col = list(range(num_tris))
+        for comb in itertools.combinations(range(len(active_disjoint)), len(cover) - 1):
+            union_mask = 0
+            for idx in comb:
+                union_mask |= active_masks[idx]
+            if union_mask == full_mask:
+                sub_cols = [active_disjoint[idx] for idx in comb]
+                rk_sub = rational_column_rank(num_tris, sub_cols)
+                rk_aug = rational_column_rank(num_tris, sub_cols + [ones_col])
+                require(
+                    rk_sub < rk_aug,
+                    f"Smaller dual support of size {len(cover) - 1} solves A y = 1 at n={n}",
+                )
+        smallest_dual_support_verified = True
+
     omega_str = (
         f"{omega_f.numerator}/{omega_f.denominator}"
         if omega_f.denominator != 1
@@ -729,11 +816,14 @@ def verify_fractional_clique_certificate(
     return {
         "n": n,
         "M": num_tris,
+        "degree_span": deg_span,
         "omega_f": omega_str,
         "disjoint_sets_checked": len(all_disjoint),
+        "active_disjoint_sets": len(active_disjoint),
         "max_primal_disjoint_sum": str(max_primal_disjoint_sum),
         "dual_support_size": len(cover),
         "dual_column_rank": col_rank,
+        "smallest_dual_support_verified": smallest_dual_support_verified,
         "lowest_dual_coverage": str(lowest_cov),
     }
 
@@ -920,6 +1010,9 @@ def main() -> None:
         hm_res = verify_hm_certificate(bundle[f"hm_dn_static_n{n}.json"], cached_universe)
         print("VERIFIED_HM:", json.dumps(hm_res, sort_keys=False))
 
+    hm9_res = verify_hm9_lower_bound_witness(cached_universe)
+    print("VERIFIED_HM_WITNESS:", json.dumps(hm9_res, sort_keys=False))
+
     for n in range(4, 9):
         om_res = verify_fractional_clique_certificate(bundle[f"omega_f_primal_dual_n{n}.json"], cached_universe)
         print("VERIFIED_OMEGA_F:", json.dumps(om_res, sort_keys=False))
@@ -930,6 +1023,7 @@ def main() -> None:
 
     print(
         "SUMMARY: ALL 7 CATALAN/EAR-STAR CHECKS, 15 CERTIFICATES, "
+        "HM(9)>=107 WITNESS, "
         f"AND {len(neg_controls)} NEGATIVE CONTROLS PASSED"
     )
 

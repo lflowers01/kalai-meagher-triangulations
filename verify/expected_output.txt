@@ -15,11 +15,12 @@ VERIFIED_EKR: {"n": 10, "M": 1430, "target": 429, "orbits": 82, "nodes_verified"
 VERIFIED_HM: {"n": 6, "M": 14, "hm_value": 4, "upper_bound_target": 5, "orbits": 3, "nodes_verified": 7}
 VERIFIED_HM: {"n": 7, "M": 42, "hm_value": 11, "upper_bound_target": 12, "orbits": 4, "nodes_verified": 38}
 VERIFIED_HM: {"n": 8, "M": 132, "hm_value": 32, "upper_bound_target": 33, "orbits": 12, "nodes_verified": 1418}
-VERIFIED_OMEGA_F: {"n": 4, "M": 2, "omega_f": "1", "disjoint_sets_checked": 3, "max_primal_disjoint_sum": "1", "dual_support_size": 1, "dual_column_rank": 1, "lowest_dual_coverage": "1"}
-VERIFIED_OMEGA_F: {"n": 5, "M": 5, "omega_f": "5/2", "disjoint_sets_checked": 10, "max_primal_disjoint_sum": "1", "dual_support_size": 5, "dual_column_rank": 5, "lowest_dual_coverage": "1"}
-VERIFIED_OMEGA_F: {"n": 6, "M": 14, "omega_f": "6", "disjoint_sets_checked": 50, "max_primal_disjoint_sum": "1", "dual_support_size": 6, "dual_column_rank": 6, "lowest_dual_coverage": "1"}
-VERIFIED_OMEGA_F: {"n": 7, "M": 42, "omega_f": "63/4", "disjoint_sets_checked": 392, "max_primal_disjoint_sum": "1", "dual_support_size": 31, "dual_column_rank": 31, "lowest_dual_coverage": "1"}
-VERIFIED_OMEGA_F: {"n": 8, "M": 132, "omega_f": "133/3", "disjoint_sets_checked": 5044, "max_primal_disjoint_sum": "1", "dual_support_size": 63, "dual_column_rank": 63, "lowest_dual_coverage": "1"}
+VERIFIED_HM_WITNESS: {"n": 9, "M": 429, "chords": 27, "ear": [0, 2], "star_neighbors": 106, "hm_lower_bound": 107, "common_chords": 0}
+VERIFIED_OMEGA_F: {"n": 4, "M": 2, "degree_span": [0, 0], "omega_f": "1", "disjoint_sets_checked": 3, "active_disjoint_sets": 1, "max_primal_disjoint_sum": "1", "dual_support_size": 1, "dual_column_rank": 1, "smallest_dual_support_verified": true, "lowest_dual_coverage": "1"}
+VERIFIED_OMEGA_F: {"n": 5, "M": 5, "degree_span": [2, 2], "omega_f": "5/2", "disjoint_sets_checked": 10, "active_disjoint_sets": 5, "max_primal_disjoint_sum": "1", "dual_support_size": 5, "dual_column_rank": 5, "smallest_dual_support_verified": true, "lowest_dual_coverage": "1"}
+VERIFIED_OMEGA_F: {"n": 6, "M": 14, "degree_span": [8, 9], "omega_f": "6", "disjoint_sets_checked": 50, "active_disjoint_sets": 15, "max_primal_disjoint_sum": "1", "dual_support_size": 6, "dual_column_rank": 6, "smallest_dual_support_verified": true, "lowest_dual_coverage": "1"}
+VERIFIED_OMEGA_F: {"n": 7, "M": 42, "degree_span": [27, 30], "omega_f": "63/4", "disjoint_sets_checked": 392, "active_disjoint_sets": 105, "max_primal_disjoint_sum": "1", "dual_support_size": 31, "dual_column_rank": 31, "smallest_dual_support_verified": false, "lowest_dual_coverage": "1"}
+VERIFIED_OMEGA_F: {"n": 8, "M": 132, "degree_span": [89, 105], "omega_f": "133/3", "disjoint_sets_checked": 5044, "active_disjoint_sets": 1244, "max_primal_disjoint_sum": "1", "dual_support_size": 63, "dual_column_rank": 63, "smallest_dual_support_verified": false, "lowest_dual_coverage": "1"}
 VERIFIED_NEGATIVE_CONTROL: {"control": "ekr_n8_target_C5_minus_1_eq_41", "rejected": true, "reason": "Invalid color_bound 40, expected 39"}
 VERIFIED_NEGATIVE_CONTROL: {"control": "ekr_n8_corrupt_same_color_intersecting_pair", "rejected": true, "reason": "Coloring conflict: same color 0 assigned to intersecting triangulations 1 and 0"}
 VERIFIED_NEGATIVE_CONTROL: {"control": "ekr_n10_color_equals_bound_B", "rejected": true, "reason": "Color 427 out of range [0, 427) at depth 1, target 429"}
@@ -29,4 +30,4 @@ VERIFIED_NEGATIVE_CONTROL: {"control": "hm_n8_corrupt_common_chord_prune", "reje
 VERIFIED_NEGATIVE_CONTROL: {"control": "omega_f_n8_test_42_against_133_over_3", "rejected": true, "reason": "Expected omega_f > C_{n-3} for n=8, got 42 <= 42"}
 VERIFIED_NEGATIVE_CONTROL: {"control": "omega_f_n8_primal_disjoint_set_exceeds_1", "rejected": true, "reason": "Primal constraint violated on disjoint set (68, 116): sum=51/50 > 1"}
 VERIFIED_NEGATIVE_CONTROL: {"control": "omega_f_n8_drop_dual_support_element", "rejected": true, "reason": "Dual coverage failed at triangulation 108: 0 < 1"}
-SUMMARY: ALL 7 CATALAN/EAR-STAR CHECKS, 15 CERTIFICATES, AND 9 NEGATIVE CONTROLS PASSED
+SUMMARY: ALL 7 CATALAN/EAR-STAR CHECKS, 15 CERTIFICATES, HM(9)>=107 WITNESS, AND 9 NEGATIVE CONTROLS PASSED

@@ -54,8 +54,8 @@ sources:
       2026; not a prior external publication) presenting the dihedral D_n orbit-peeling
       certificate proofs for 4 ≤ n ≤ 10, the HM(7) = 11 and HM(8) = 32 witnesses and trees,
       and the primal-dual fractional-clique LP proofs for 5 ≤ n ≤ 8, prepared with
-      assistance from Google Antigravity (gemini-4-carbon and gemini-4-neon, Google DeepMind)
-      and pre-submission AI editorial review by OpenAI Codex CLI (gpt-6.2-sol, OpenAI) under
+      assistance from Google Antigravity (gemini-4-carbon and gemini-4-neon, Google DeepMind),
+      including read-only pre-submission AI editorial review by gemini-4-neon, under
       the direction of Lucas Daniel Flowers. Staged for public GitHub publication at the
       exact submitted commit SHA in https://github.com/lflowers01/kalai-meagher-triangulations
       prior to Palomar intake.
@@ -165,10 +165,14 @@ status:
     60-bit scalar RPN verifiers and decide +kernel replay for 4 ≤ n ≤ 9 EKR, HM(7..8), and
     LP(5..8)), KalaiMeagher/CertDataTenA.lean (decagon n = 10 generator trees and subgoals
     0..79), and KalaiMeagher/CertDataTenB.lean (decagon n = 10 subgoals 80..156 and 44 orbit
-    stage chunks). Standalone computational results outside Lean include
-    the 3,098-node n = 11 D_{11}-peeled check (|ℱ| ≤ 1,430 = C_8), HM(9) ≥ 107, Z3
-    deletion-irreducibility and ℚ-rank checks on exported dual covers of sizes 1, 5, 6, 31,
-    63, and verify/verify_kalai_meagher.py. General n ≥ 11 remains open in Lean.
+    stage chunks). Bundled Python stdlib verify/verify_kalai_meagher.py (outside Lean) checks
+    all 15 certificates in verify/certificates.json.gz, the explicit HM(9) ≥ 107 non-star
+    witness W_9 (|W_9| = 1 + 106 = 107 from T_0 = {(0, 3), (0, 5), (0, 7), (1, 3), (3, 5),
+    (5, 7)}), G_n degree spans, and algebraic ℚ-rank deletion-irreducibility of exported dual
+    covers (1, 5, 6, 31, 63) plus global support minimality (1, 5, 6) at n = 4, 5, 6 without
+    Z3; unbundled offline runs check n = 11 (|ℱ| ≤ 1,430 = C_8 via a 3,098-node tree omitted
+    due to the < 1 MiB file cap) and find smaller unreduced dual covers (27, 60) at n = 7, 8,
+    while n ≥ 11 remains open for certified or formal proof.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -236,14 +240,9 @@ automation:
         Google Antigravity (gemini-4-carbon and gemini-4-neon, Google DeepMind) running in
         T3 Code on Windows under the direction of Lucas Daniel Flowers carried out literature
         and registry auditing, static D_n-peeled and rational LP certificate generation and
-        verification scripts, Lean 4 (v4.36.0) formalization, and manuscript drafting.
-    - method: "agent"
-      models:
-        - "gpt-6.2-sol"
-      framework: "OpenAI Codex CLI"
-      tool_setup: >-
-        OpenAI Codex CLI (gpt-6.2-sol, OpenAI) performed read-only pre-submission AI
-        editorial review of the repository package and companion manuscript.
+        verification scripts, Lean 4 (v4.36.0) formalization, manuscript drafting, and
+        read-only pre-submission AI editorial review (gemini-4-neon) of the repository
+        package and companion manuscript.
   notes: >-
     AI assistance was material across literature auditing, certificate design, Lean 4
     formalization, manuscript drafting, and pre-submission AI review. Lucas Daniel Flowers
@@ -275,23 +274,29 @@ fidelity:
     KalaiMeagher/CertDataTenA.lean, and KalaiMeagher/CertDataTenB.lean together with
     KalaiMeagher/Certificates.lean replay the packed 60-bit certificate subgoals and stage
     chunks via decide +kernel.
-    (4) Computational companions outside Lean: The n = 11 EKR 3,098-node benchmark, the
-    constructive HM(9) ≥ 107 witness, and Z3 deletion-irreducibility and ℚ-rank checks on
-    the exported dual covers of sizes 1, 5, 6, 31, 63 (where unreduced LP runs reach 27
-    and 60 at n = 7, 8) are standalone computations and are not verified in Lean.
+    (4) Computational companions outside Lean: Bundled verify/verify_kalai_meagher.py checks
+    the explicit HM(9) ≥ 107 non-star witness W_9 (T_0 = {(0, 3), (0, 5), (0, 7), (1, 3),
+    (3, 5), (5, 7)} ∈ 𝒯_9), G_n degree spans (G_5 2-regular, [8, 9], [27, 30], [89, 105]),
+    and pure-stdlib algebraic ℚ-rank deletion-irreducibility of exported dual covers (1, 5,
+    6, 31, 63) plus global support minimality (1, 5, 6) at n = 4, 5, 6 without Z3; the
+    unbundled offline n = 11 3,098-node D_{11}-peeled check (|ℱ| ≤ 1,430 = C_8, omitted from
+    verify/certificates.json.gz due to the < 1 MiB file cap, leaving n ≥ 11 open for
+    certified or formal proof), the 111,393 pre-compression HM(8) exporter node count, and
+    offline LP/Z3 runs finding unreduced dual covers (27, 60) at n = 7, 8 are also not
+    verified in Lean.
 
 review:
   status: "agent-reviewed"
   reviewers:
-    - "OpenAI Codex CLI (gpt-6.2-sol)"
-    - "Google Antigravity (gemini-4-neon and gemini-4-carbon, isolated read-only subagents)"
+    - "Google Antigravity (gemini-4-neon, read-only pre-submission editorial and novelty reviews)"
+    - "Google Antigravity (gemini-4-carbon, isolated read-only verification subagents)"
   notes: >-
     Targeted to Lean v4.36.0 and Mathlib v4.36.0 (fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
     with comparator.json auditing Challenge against Solution under permitted axioms
     propext, Classical.choice, and Quot.sound, paired with independent Python stdlib
     certificate verification (verify/verify_kalai_meagher.py), isolated read-only subagent
-    audits in Google Antigravity (gemini-4-neon and gemini-4-carbon), and read-only
-    pre-submission AI editorial review by OpenAI Codex CLI (gpt-6.2-sol) prior to public
+    audits in Google Antigravity (gemini-4-carbon), and read-only pre-submission AI
+    editorial and novelty reviews by Google Antigravity (gemini-4-neon) prior to public
     GitHub release at https://github.com/lflowers01/kalai-meagher-triangulations. No human
     peer review has taken place yet; beyond the searched public sources cited above,
     coverage across unindexed, private, or concurrent work is undetermined, and no priority
@@ -346,4 +351,4 @@ acknowledgements: >-
   Jorge Alberto Olarte, Francisco Santos, Jonathan Spreer, Christian Stump, Imre Leader,
   Ta Sheng Tan, Toru Tanaka, the Formal Conjectures Authors, and the Open Math Agents
   contributors for prior mathematical and formal results; and Google Antigravity
-  (gemini-4-carbon and gemini-4-neon, Google DeepMind) and OpenAI Codex CLI (gpt-6.2-sol).
+  (gemini-4-carbon and gemini-4-neon, Google DeepMind).
