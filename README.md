@@ -2,10 +2,10 @@
 
 [![Palomar Mechanical Preflight](https://github.com/lflowers01/kalai-meagher-triangulations/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/lflowers01/kalai-meagher-triangulations/actions/workflows/palomar-preflight.yml)
 
-- **Author & Maintainer:** Lucas Daniel Flowers (Purdue University, `lflowers01`)
-- **AI Co-Investigator & Formalization System:** Google Antigravity (`gemini-4-carbon` and `gemini-4-neon`, Google DeepMind, via T3 Code)
-- **Paper (PDF):** [`paper/kalai-meagher-triangulations.pdf`](paper/kalai-meagher-triangulations.pdf) ([LaTeX source](paper/kalai-meagher-triangulations.tex))
-- **Toolchain:** Lean `v4.36.0` · Mathlib `v4.36.0` (`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`) · Zero `sorry` and zero `native_decide` in `Solution.lean`
+**Author & Maintainer:** Lucas Daniel Flowers (Department of Mathematics, Purdue University, West Lafayette, IN, USA, `lflowers01`)<br>
+**AI Co-Investigator & Formalization System:** Google Antigravity (`gemini-4-carbon` and `gemini-4-neon`, Google DeepMind, via T3 Code)<br>
+**Paper (PDF):** [`paper/kalai-meagher-triangulations.pdf`](paper/kalai-meagher-triangulations.pdf) ([LaTeX source](paper/kalai-meagher-triangulations.tex))<br>
+**Toolchain:** Lean `v4.36.0` · Mathlib `v4.36.0` (`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`) · Zero `sorry` and zero `native_decide` in `Solution.lean`
 
 ---
 
@@ -103,7 +103,7 @@ All six proved theorems in [`Solution.lean`](Solution.lean) depend solely on Lea
 
 ## Attribution & AI Disclosure
 
-This formalization and companion paper were produced jointly by **Lucas Daniel Flowers** (Purdue University, `flower58@purdue.edu`; human author, research lead, and responsible maintainer) and **Google Antigravity** (`gemini-4-carbon` and `gemini-4-neon`, Google DeepMind, running in T3 Code), which assisted with prior-art auditing, static certificate construction, Lean 4 formalization, and manuscript drafting under the author's direction, with **OpenAI Codex CLI** (`gpt-6.2-sol`, OpenAI) performing read-only pre-submission AI editorial review. Per Palomar Registry's human-authorship policy, `project.authors` and `project.responsible_maintainers` in [`formalization.yaml`](formalization.yaml) list the responsible human author while `automation` and `review` document the automated systems' roles.
+This formalization and companion paper were produced jointly by **Lucas Daniel Flowers** (Department of Mathematics, Purdue University, West Lafayette, IN, USA, `lflowers01`; human author, research lead, and responsible maintainer) and **Google Antigravity** (`gemini-4-carbon` and `gemini-4-neon`, Google DeepMind, running in T3 Code), which assisted with prior-art auditing, static certificate construction, Lean 4 formalization, and manuscript drafting under the author's direction, with **OpenAI Codex CLI** (`gpt-6.2-sol`, OpenAI) performing read-only pre-submission AI editorial review. Per Palomar Registry's human-authorship policy, `project.authors` and `project.responsible_maintainers` in [`formalization.yaml`](formalization.yaml) list the responsible human author while `automation` and `review` document the automated systems' roles.
 
 ## License
 
