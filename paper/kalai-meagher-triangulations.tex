@@ -80,10 +80,11 @@ Next, we study Hilton--Milner stability: what is the largest cardinality $\HM(n)
 \begin{theorem}[Hilton--Milner bounds and attainment for $n = 7, 8$]\label{thm:hm}
 Among non-empty pairwise chord-intersecting families $\mathcal{F} \subseteq \mathcal{T}_n$ satisfying $\bigcap_{T \in \mathcal{F}} T = \emptyset$:
 \begin{enumerate}[label=(\roman*),leftmargin=2.2em]
-  \item For $n = 7$, $|\mathcal{F}| \le 11$ ($< 14 = C_4$), and cardinality $11$ is attained by a single-ear near-star family.
-  \item For $n = 8$, $|\mathcal{F}| \le 32$ ($< 42 = C_5$), and cardinality $32$ is attained by the $2$-of-$3$ majority family on three pairwise non-crossing ear chords.
+  \item For $n = 7$, $|\mathcal{F}| \le 11$ ($< 14 = C_4$), and there exists such a non-star intersecting family of cardinality $11$ (realized in Section~3.3 by a single-ear near-star family).
+  \item For $n = 8$, $|\mathcal{F}| \le 32$ ($< 42 = C_5$), and there exists such a non-star intersecting family of cardinality $32$ (realized in Section~3.3 by the $2$-of-$3$ majority family on three pairwise non-crossing ear chords).
 \end{enumerate}
 \end{theorem}
+\noindent In \texttt{Challenge.lean}, \texttt{hilton\_milner\_seven} and \texttt{hilton\_milner\_eight} verify these upper bounds together with existential non-star attainment, while Section~3.3 establishes the geometric structure of the attaining witnesses.
 
 Finally, many classical Erd\H{o}s--Ko--Rado theorems follow from unweighted fractional-clique, Lov\'{a}sz theta, or Hoffman ratio bounds on the underlying intersection graph. Determining the rational fractional clique numbers $\omega_f(G_n)$ explains why those unweighted relaxations cannot establish $|\mathcal{F}| \le C_{n-3}$ for $n \ge 5$.
 
@@ -392,7 +393,7 @@ The formalization is built on Lean~4 toolchain \texttt{leanprover/\allowbreak le
 
 The repository is organized around a frozen \texttt{Challenge}/\texttt{Solution} module architecture:
 \begin{itemize}[leftmargin=2em]
-  \item \texttt{Challenge.lean}: frozen specification module stating the ten definitions of Definitions~\ref{def:combinatorics}--\ref{def:families} and the six target theorems audited by \texttt{comparator.json}:
+  \item \texttt{Challenge.lean}: frozen specification module stating the eleven definitions of Definitions~\ref{def:combinatorics}--\ref{def:families} and the six target theorems audited by \texttt{comparator.json}:
   \begin{enumerate}[label=(\arabic*),leftmargin=1.8em]
     \item \texttt{KalaiMeagher.\allowbreak ambientTriangulations\_\allowbreak spec\_\allowbreak and\_\allowbreak card} (Theorem~\ref{thm:ambient});
     \item \texttt{KalaiMeagher.\allowbreak kalai\_\allowbreak triangulations\_\allowbreak le\_\allowbreak ten} (Theorem~\ref{thm:ekr}, upper bound);
@@ -476,7 +477,7 @@ This manuscript is co-released in the same submission repository snapshot alongs
 The Formal Conjectures Authors,
 \emph{Intersecting families of polygon triangulations (\texttt{Formal\allowbreak Conjectures/\allowbreak Arxiv/\allowbreak 2610.39116/\allowbreak Intersecting\allowbreak Triangulations.\allowbreak lean})},
 \texttt{google-\allowbreak deepmind/\allowbreak formal-\allowbreak conjectures} open pull request \texttt{\#9817} at commit \texttt{e8f2b2ef\allowbreak c628568c\allowbreak 16501838\allowbreak 22a58f0c\allowbreak 59f83124} (retrieved Dec.~13, 2026),
-\url{https://github.com/google-deepmind/formal-conjectures/pull/9817}.
+\url{https://github.com/google-deepmind/formal-conjectures/blob/e8f2b2efc628568c1650183822a58f0c59f83124/FormalConjectures/Arxiv/2610.39116/IntersectingTriangulations.lean}.
 
 \bibitem{Frost17}
 R.~Frost,
