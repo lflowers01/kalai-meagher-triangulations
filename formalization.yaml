@@ -1,0 +1,349 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/99c678e569c7c4c0772db297c5ddd5e4c9b6322e/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Intersecting families of convex polygon triangulations through the decagon, Hilton–Milner bounds, and fractional-clique obstructions (MathOverflow 114646)"
+  description: >-
+    On 26 November 2012 on MathOverflow (#114646), Gil Kalai (attributing independent
+    discussion with Karen Meagher) asked whether every pairwise chord-intersecting family
+    ℱ of triangulations of a convex n-gon has cardinality at most the Catalan number
+    C_{n-3}. Olarte, Santos, Spreer, and Stump (J. Combin. Theory Ser. A 172 (2020), 105205)
+    proved |ℱ| ≤ C_{n-3} mathematically for n ≤ 7 and reported an uncertified computer
+    check for n ≤ 9; Leader and Tan (arXiv:2610.39116v1, October 2026) proved restricted
+    D-intersecting compression bounds; Toru Tanaka (PALOMAR-2026-12-06-000008, December 2026)
+    formalized the all-n ear-intersecting variant in Lean 4; and lefttosolve2/open-math-agents
+    (PR #250422, December 2026) formalized n = 4, 5 star equality and HM(6) ≤ 4.
+    This Lean 4 (v4.36.0, Mathlib v4.36.0) package proves six theorems for convex n-gon
+    triangulations: (1) specification equivalence, Catalan counts C_{n-2}, and ear-star
+    attainment of C_{n-3} for 4 ≤ n ≤ 10 (KalaiMeagher.ambientTriangulations_spec_and_card);
+    (2–3) the Kalai–Meagher upper bound |ℱ| ≤ C_{n-3} and ear-star equality characterization
+    |ℱ| = C_{n-3} ↔ ∃ e, IsEarStar n e ℱ for 4 ≤ n ≤ 10
+    (KalaiMeagher.kalai_triangulations_le_ten and KalaiMeagher.kalai_triangulations_eq_catalan_iff),
+    supplying kernel-checked proofs for n = 8, 9 and extending both bounds to the decagon
+    n = 10 while leaving n ≥ 11 open in Lean; (4–5) Hilton–Milner non-star intersecting
+    bounds and attaining witnesses HM(7) = 11 and HM(8) = 32 (KalaiMeagher.hilton_milner_seven
+    and KalaiMeagher.hilton_milner_eight); and (6) rational fractional clique numbers
+    ω_f(G_n) = 5/2, 6, 63/4, 133/3 > C_{n-3} on the triangulation intersection graphs G_n
+    for 5 ≤ n ≤ 8 (KalaiMeagher.fractional_clique_five_to_eight).
+  authors:
+    - "Lucas Daniel Flowers"
+  responsible_maintainers:
+    - "Lucas Daniel Flowers"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.CO"
+  msc2020:
+    - "05D05"
+    - "05E45"
+    - "05A15"
+    - "90C05"
+
+sources:
+  - title: "Intersecting Families of Convex Polygon Triangulations Through the Decagon, Hilton–Milner Bounds, and Fractional-Clique Obstructions"
+    authors:
+      - "Lucas Daniel Flowers"
+    id: "paper/kalai-meagher-triangulations.pdf"
+    type: "paper"
+    location: "paper/kalai-meagher-triangulations.pdf (LaTeX source paper/kalai-meagher-triangulations.tex): Theorem 1.1 (ambientTriangulations_spec_and_card), Theorem 1.2 (kalai_triangulations_le_ten and kalai_triangulations_eq_catalan_iff), Theorem 1.3 (hilton_milner_seven and hilton_milner_eight), and Theorem 1.4 (fractional_clique_five_to_eight)"
+    relationship: "formalizes"
+    author_endorsement: "participated"
+    note: >-
+      Companion research manuscript co-released inside this repository snapshot (13 December
+      2026; not a prior external publication) presenting the dihedral D_n orbit-peeling
+      certificate proofs for 4 ≤ n ≤ 10, the HM(7) = 11 and HM(8) = 32 witnesses and trees,
+      and the primal-dual fractional-clique LP proofs for 5 ≤ n ≤ 8, prepared with
+      assistance from Google Antigravity (gemini-4-carbon and gemini-4-neon, Google DeepMind)
+      and pre-submission AI editorial review by OpenAI Codex CLI (gpt-6.2-sol, OpenAI) under
+      the direction of Lucas Daniel Flowers. Staged for public GitHub publication at the
+      exact submitted commit SHA in https://github.com/lflowers01/kalai-meagher-triangulations
+      prior to Palomar intake.
+  - title: "The EKR property for flag pure simplicial complexes without boundary"
+    authors:
+      - "Jorge Alberto Olarte"
+      - "Francisco Santos"
+      - "Jonathan Spreer"
+      - "Christian Stump"
+    id: "https://doi.org/10.1016/j.jcta.2019.105205"
+    type: "paper"
+    location: "Journal of Combinatorial Theory, Series A 172 (2020), 105205 (preprint https://arxiv.org/abs/1710.02518v2): Theorem 1.7, Corollary 1.9, Definition 1.12, and computational remarks on pp. 2 and 5"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: >-
+      Proves |ℱ| ≤ C_{n-3} mathematically for n ≤ 7 (Corollary 1.9, simplicial associahedra
+      of dimension at most 3) and reports an uncertified computer check for n_OSSS + m ≤ 8
+      (corresponding on polygon triangulations m = 1, n_OSSS = n − 2 to n ≤ 9, pp. 2 and 5).
+      The present formalization supplies kernel-checked static D_n-peeled certificate proofs
+      for 4 ≤ n ≤ 10 (including ear-star equality across 4 ≤ n ≤ 10 and the decagon bound at
+      n = 10) together with Hilton–Milner (n = 7, 8) and fractional-clique (5 ≤ n ≤ 8) results.
+  - title: "Intersecting family of triangulations (MathOverflow question 114646)"
+    authors:
+      - "Gil Kalai"
+    contributors:
+      - name: "Karen Meagher"
+        role: "problem co-originator credited in question"
+      - name: "Robert Frost"
+        role: "answer #270134 (18 May 2017) on single-chord Catalan comparison"
+    id: "https://mathoverflow.net/questions/114646/intersecting-family-of-triangulations"
+    type: "web discussion"
+    location: "Question #114646 (posed 26 November 2012) and answer #270134 by Robert Frost (18 May 2017, https://mathoverflow.net/a/270134), retrieved 13 December 2026"
+    relationship: "other"
+    author_endorsement: "not-contacted"
+    note: >-
+      Primary source of the Kalai–Meagher problem statement asking whether every pairwise
+      diagonal-intersecting family of convex n-gon triangulations has cardinality at most
+      C_{n-3}, together with Frost's Catalan log-convexity comparison C_d · C_{n-2-d} ≤ C_{n-3}
+      for single-chord stars. The general conjecture remains open in Lean for n ≥ 11.
+  - title: "Some results on intersecting families of triangulations"
+    authors:
+      - "Imre Leader"
+      - "Ta Sheng Tan"
+    id: "https://arxiv.org/abs/2610.39116v1"
+    type: "paper"
+    location: "Version v1 (29 October 2026): Theorems 1, 2, 3, and 5"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Establishes D-intersecting compression bounds when triangulations intersect in chords
+      from a fixed vertex (≤ C_{n-3}), a pairwise non-crossing chord set D (≤ C_{n-3}),
+      n − 1 ears (≤ C_{n-3}), or all n ears (≤ C_{n-3} + C_{n-5}), noting that their
+      compression operators do not extend to arbitrary interior diagonals.
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/e8f2b2efc628568c1650183822a58f0c59f83124/FormalConjectures/Arxiv/2610.39116/IntersectingTriangulations.lean"
+    relationship: "builds-on"
+    note: >-
+      Open pull request #9817 in google-deepmind/formal-conjectures at commit
+      e8f2b2efc628568c1650183822a58f0c59f83124 (unmerged to main as of 13 December 2026),
+      which defines IsChord, Crosses, and IsTriangulation and states kalai_triangulations
+      with sorry. Challenge.lean matches IsChord, Crosses, IsTriangulation, and the
+      kalai_triangulations hypothesis/conclusion signature token-for-token under Apache-2.0
+      attribution, specializing n to 4 ≤ n ≤ 10 and adding ear-star equality, Hilton–Milner
+      bounds for n = 7, 8, and fractional clique numbers for 5 ≤ n ≤ 8.
+  - id: "https://github.com/lefttosolve2/open-math-agents/tree/f93a93fd7e87e785be489fe81825c22eaf51fca9"
+    relationship: "independent"
+    note: >-
+      Evaluated at commit f93a93fd7e87e785be489fe81825c22eaf51fca9 (13 December 2026):
+      statements/mo-114646.lean (PR #11636, merged 27 November 2026) states the general
+      problem with sorry, and reductions/mo-114646.R3.lean (PR #250422, commit
+      3d71e3dfbc8466a7c437a53803ad3430c2887a48) proves star equality at n = 4, 5 and
+      HM(6) ≤ 4, reducing to n ≥ 7 (with no proofs/mo-114646.lean present). The present
+      repository shares no code with open-math-agents and credits it for n = 4, 5 star
+      equality and HM(6) ≤ 4.
+  - id: "https://github.com/truth-mines/ear-intersecting-triangulations/tree/5bae80a8218b2efc8a67aebf4c325e53d099900e"
+    relationship: "independent"
+    note: >-
+      Palomar Registry entry PALOMAR-2026-12-06-000008 (v1, 6 December 2026, Toru Tanaka)
+      proves |ℱ| ≤ C_{n-3} and ear-star equality in Lean 4 across all n ≥ 4 for
+      ear-intersecting families (every pair sharing an ear chord), leaving general chord
+      intersection open. The present repository shares no code with Tanaka's formalization
+      and proves general chord-intersection results for 4 ≤ n ≤ 10 alongside HM(7), HM(8),
+      and ω_f(G_5..G_8).
+
+status:
+  scope: >-
+    comparator.json selects six theorems in Solution.lean (with zero sorry, zero
+    native_decide, and only propext, Classical.choice, and Quot.sound): (1)
+    KalaiMeagher.ambientTriangulations_spec_and_card (4 ≤ n ≤ 10); (2)
+    KalaiMeagher.kalai_triangulations_le_ten (4 ≤ n ≤ 10); (3)
+    KalaiMeagher.kalai_triangulations_eq_catalan_iff (4 ≤ n ≤ 10); (4)
+    KalaiMeagher.hilton_milner_seven; (5) KalaiMeagher.hilton_milner_eight; and (6)
+    KalaiMeagher.fractional_clique_five_to_eight (5 ≤ n ≤ 8). Solution.lean directly
+    imports KalaiMeagher/Defs.lean (combinatorial definitions and Decidable instances),
+    KalaiMeagher/Enumeration.lean (pruning triangulation enumeration, UInt64 bitmask bijections,
+    and ambientTriangulations_spec_and_card), KalaiMeagher/Companions.lean (unselected
+    KalaiMeagher.Audit locks covering open-math-agents diagonal equivalence, n ≤ 3 truncation
+    guards, n = 4, 5 Hilton–Milner vacuity, HM(6) ≥ 4 witness attainment, singleton
+    disjointness, ω_f(G_4) = 1, and strict gaps C_{n-3} < ω_f(G_n) for 5 ≤ n ≤ 8),
+    KalaiMeagher/CertTree.lean (IdxTree lookups, D_n orbit-peeling invariance, and StaticNode /
+    HmNode soundness), KalaiMeagher/FractionalClique.lean (LpIdxTree lookups and
+    integer-scaled primal/dual LP soundness), KalaiMeagher/Bridge.lean (bitmask-to-Finset
+    soundness bridges), and KalaiMeagher/Certificates.lean (certificate assembly), which
+    imports KalaiMeagher/FastSoundness.lean (soundness of the 60-bit binary-split FastNode /
+    HmFastNode and 2-generator orbit verifiers), KalaiMeagher/CertDataSmall.lean (Mathlib-free
+    60-bit scalar RPN verifiers and decide +kernel replay for 4 ≤ n ≤ 9 EKR, HM(7..8), and
+    LP(5..8)), KalaiMeagher/CertDataTenA.lean (decagon n = 10 generator trees and subgoals
+    0..79), and KalaiMeagher/CertDataTenB.lean (decagon n = 10 subgoals 80..156 and 44 orbit
+    stage chunks). Standalone computational results outside Lean include
+    the 3,098-node n = 11 D_{11}-peeled check (|ℱ| ≤ 1,430 = C_8), HM(9) ≥ 107, Z3
+    deletion-irreducibility and ℚ-rank checks on exported dual covers of sizes 1, 5, 6, 31,
+    63, and verify/verify_kalai_meagher.py. General n ≥ 11 remains open in Lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - declaration: "KalaiMeagher.ambientTriangulations_spec_and_card"
+      file: "KalaiMeagher/Enumeration.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KalaiMeagher.kalai_triangulations_le_ten"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KalaiMeagher.kalai_triangulations_eq_catalan_iff"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KalaiMeagher.hilton_milner_seven"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KalaiMeagher.hilton_milner_eight"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KalaiMeagher.fractional_clique_five_to_eight"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gemini-4-carbon"
+        - "gemini-4-neon"
+      framework: "Google Antigravity (T3 Code)"
+      tool_setup: >-
+        Google Antigravity (gemini-4-carbon and gemini-4-neon, Google DeepMind) running in
+        T3 Code on Windows under the direction of Lucas Daniel Flowers carried out literature
+        and registry auditing, static D_n-peeled and rational LP certificate generation and
+        verification scripts, Lean 4 (v4.36.0) formalization, and manuscript drafting.
+    - method: "agent"
+      models:
+        - "gpt-6.2-sol"
+      framework: "OpenAI Codex CLI"
+      tool_setup: >-
+        OpenAI Codex CLI (gpt-6.2-sol, OpenAI) performed read-only pre-submission AI
+        editorial review of the repository package and companion manuscript.
+  notes: >-
+    AI assistance was material across literature auditing, certificate design, Lean 4
+    formalization, manuscript drafting, and pre-submission AI review. Lucas Daniel Flowers
+    directed the research, defined the verification gates, and takes full responsibility as
+    the sole human author and maintainer; no AI system is listed in project.authors or
+    project.responsible_maintainers.
+
+fidelity:
+  divergences: >-
+    (1) Finite polygon orders versus all-n conjecture: Kalai and Meagher's MathOverflow
+    #114646 question asks about all n ≥ 4, whereas Challenge.lean proves the upper bound and
+    ear-star equality for 4 ≤ n ≤ 10, Hilton–Milner stability for n = 7, 8, and fractional
+    clique numbers for 5 ≤ n ≤ 8; n ≥ 11 remains open in Lean.
+    (2) Canonical chord indexing and small-n cases: Chords are ordered pairs (a, b) ∈ ℕ × ℕ
+    with a + 2 ≤ b < n and ¬(a = 0 ∧ b = n − 1), matching google-deepmind/formal-conjectures
+    open PR #9817 verbatim (2 ears at n = 4 and n ears for n ≥ 5). Hilton–Milner targets
+    start at n = 7 because IsNonTrivialIntersecting is uninhabited for n = 4, 5 and HM(6) ≤ 4
+    was already proved in lefttosolve2/open-math-agents PR #250422.
+    (3) Statement versus proof representation across the eleven KalaiMeagher/ modules:
+    Challenge.lean repeats the core predicates of KalaiMeagher/Defs.lean and defines
+    ambientTriangulations n via Finset.powersetCard (with small-n boundary and baseline locks
+    proved separately in KalaiMeagher/Companions.lean), whereas KalaiMeagher/Enumeration.lean
+    enumerates triangulations by pruning recursion and maps them bijectively onto UInt64
+    chord bitmasks, KalaiMeagher/CertTree.lean, KalaiMeagher/FastSoundness.lean, and
+    KalaiMeagher/FractionalClique.lean verify static D_n-peeled binary-split trees and
+    integer-scaled primal/dual LP certificates over bitmask and 60-bit scalar encodings,
+    KalaiMeagher/Bridge.lean pulls those Boolean verifiers back to the Finset predicates of
+    Challenge.lean, and Mathlib-free KalaiMeagher/CertDataSmall.lean,
+    KalaiMeagher/CertDataTenA.lean, and KalaiMeagher/CertDataTenB.lean together with
+    KalaiMeagher/Certificates.lean replay the packed 60-bit certificate subgoals and stage
+    chunks via decide +kernel.
+    (4) Computational companions outside Lean: The n = 11 EKR 3,098-node benchmark, the
+    constructive HM(9) ≥ 107 witness, and Z3 deletion-irreducibility and ℚ-rank checks on
+    the exported dual covers of sizes 1, 5, 6, 31, 63 (where unreduced LP runs reach 27
+    and 60 at n = 7, 8) are standalone computations and are not verified in Lean.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "OpenAI Codex CLI (gpt-6.2-sol)"
+    - "Google Antigravity (gemini-4-neon and gemini-4-carbon, isolated read-only subagents)"
+  notes: >-
+    Targeted to Lean v4.36.0 and Mathlib v4.36.0 (fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
+    with comparator.json auditing Challenge against Solution under permitted axioms
+    propext, Classical.choice, and Quot.sound, paired with independent Python stdlib
+    certificate verification (verify/verify_kalai_meagher.py), isolated read-only subagent
+    audits in Google Antigravity (gemini-4-neon and gemini-4-carbon), and read-only
+    pre-submission AI editorial review by OpenAI Codex CLI (gpt-6.2-sol) prior to public
+    GitHub release at https://github.com/lflowers01/kalai-meagher-triangulations. No human
+    peer review has taken place yet; beyond the searched public sources cited above,
+    coverage across unindexed, private, or concurrent work is undetermined, and no priority
+    claim is made.
+
+alignment:
+  namespace: "KalaiMeagher"
+  statements:
+    - source: >-
+        Catalan triangulation count |𝒯_n| = C_{n-2}, specification equivalence with
+        ambientTriangulations n, and ear-star attainment |Star_n(e)| = C_{n-3} for 4 ≤ n ≤ 10
+        (paper Theorem 1.1).
+      lean: "KalaiMeagher.ambientTriangulations_spec_and_card"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Kalai–Meagher upper bound (MathOverflow #114646; paper Theorem 1.2): for 4 ≤ n ≤ 10,
+        every pairwise chord-intersecting family ℱ of convex n-gon triangulations satisfies
+        |ℱ| ≤ C_{n-3}.
+      lean: "KalaiMeagher.kalai_triangulations_le_ten"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Ear-star equality characterization for 4 ≤ n ≤ 10 (paper Theorem 1.2): a pairwise
+        chord-intersecting family ℱ of n-gon triangulations satisfies |ℱ| = C_{n-3} if and
+        only if ℱ is the full ear-star of an ear chord.
+      lean: "KalaiMeagher.kalai_triangulations_eq_catalan_iff"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Hilton–Milner bound and attainment for heptagon triangulations (paper Theorem 1.3(i)):
+        HM(7) = 11.
+      lean: "KalaiMeagher.hilton_milner_seven"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Hilton–Milner bound and attainment for octagon triangulations (paper Theorem 1.3(ii)):
+        HM(8) = 32.
+      lean: "KalaiMeagher.hilton_milner_eight"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Rational fractional clique numbers of the n-gon triangulation intersection graphs
+        for 5 ≤ n ≤ 8 (paper Theorem 1.4): ω_f(G_5) = 5/2, ω_f(G_6) = 6, ω_f(G_7) = 63/4,
+        and ω_f(G_8) = 133/3.
+      lean: "KalaiMeagher.fractional_clique_five_to_eight"
+      module: "Solution"
+      status: "proved"
+
+acknowledgements: >-
+  Mathlib (v4.36.0); Gil Kalai, Karen Meagher, and Robert Frost for MathOverflow #114646;
+  Jorge Alberto Olarte, Francisco Santos, Jonathan Spreer, Christian Stump, Imre Leader,
+  Ta Sheng Tan, Toru Tanaka, the Formal Conjectures Authors, and the Open Math Agents
+  contributors for prior mathematical and formal results; and Google Antigravity
+  (gemini-4-carbon and gemini-4-neon, Google DeepMind) and OpenAI Codex CLI (gpt-6.2-sol).

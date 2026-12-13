@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "KalaiMeagher.ambientTriangulations_spec_and_card",
+    "KalaiMeagher.kalai_triangulations_le_ten",
+    "KalaiMeagher.kalai_triangulations_eq_catalan_iff",
+    "KalaiMeagher.hilton_milner_seven",
+    "KalaiMeagher.hilton_milner_eight",
+    "KalaiMeagher.fractional_clique_five_to_eight"
+  ],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}

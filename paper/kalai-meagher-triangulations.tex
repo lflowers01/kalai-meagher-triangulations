@@ -1,0 +1,523 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage[margin=1.1in,headheight=14pt,heightrounded]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage[unicode,colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\def\UrlBreaks{\do\/\do\-\do\_\do\.}
+\def\UrlBigBreaks{\do\:}
+\Urlmuskip=0mu plus 2mu\relax
+\hypersetup{
+  pdftitle={Intersecting Families of Convex Polygon Triangulations Through the Decagon, Hilton-Milner Bounds, and Fractional-Clique Obstructions},
+  pdfauthor={Lucas Daniel Flowers},
+  pdfkeywords={Erdos-Ko-Rado theorem, polygon triangulations, associahedron, Hilton-Milner stability, fractional clique number, Lean 4, formal verification}
+}
+\emergencystretch=2em
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Star}{Star}
+\DeclareMathOperator{\HM}{HM}
+
+\title[Intersecting Families of Polygon Triangulations]{Intersecting Families of Convex Polygon Triangulations Through the Decagon, Hilton--Milner Bounds, and Fractional-Clique Obstructions}
+\author{Lucas Daniel Flowers}
+\address{Department of Mathematics, Purdue University, West Lafayette, IN, USA}
+\email{flower58@purdue.edu}
+\thanks{AI assistance: Google Antigravity (models \texttt{gemini-4-carbon} and \texttt{gemini-4-neon}, Google DeepMind) assisted with literature verification, certificate design, Lean~4 formalization, and manuscript preparation, and OpenAI Codex CLI (model \texttt{gpt-6.2-sol}, OpenAI) performed pre-submission AI editorial review under the direction of the author, who takes responsibility for the content; see Section~\ref{sec:ai}.}
+\subjclass[2020]{Primary 05D05; Secondary 05E45, 05A15, 90C05}
+\keywords{Erd\H{o}s--Ko--Rado theorem, polygon triangulations, associahedron, Hilton--Milner stability, fractional clique number, Lean 4, formal verification}
+\date{December 13, 2026}
+
+\begin{document}
+
+\begin{abstract}
+On MathOverflow in 2012, Gil Kalai and Karen Meagher asked whether every family $\mathcal{F}$ of triangulations of a convex $n$-gon in which every two triangulations share at least one interior chord has cardinality at most the Catalan number $C_{n-3}$. We establish three families of machine-checked extremal results in Lean~4 (\texttt{v4.36.0}) with Mathlib: (1) for $4 \le n \le 10$, $|\mathcal{F}| \le C_{n-3}$, with equality $|\mathcal{F}| = C_{n-3}$ if and only if $\mathcal{F}$ is the full star of an ear chord, supplying kernel-verified proofs for $n = 8, 9$ (previously reported as an uncertified computer check by Olarte, Santos, Spreer, and Stump, 2020) and extending both bounds to the decagon $n = 10$ ($|\mathcal{F}| \le 429$ among $1{,}430$ triangulations); (2) the Hilton--Milner non-star intersecting maxima $\HM(7) = 11$ and $\HM(8) = 32$; and (3) the rational fractional clique numbers $\omega_f(G_n) = 5/2, 6, 63/4, 133/3$ on the triangulation intersection graphs $G_n$ for $5 \le n \le 8$, each strictly exceeding $C_{n-3}$ and obstructing unweighted linear-programming relaxations. The proofs combine dihedral $D_n$ orbit-peeling certificate trees with denominator-cleared primal-dual linear programming.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $P_n$ be a convex $n$-gon ($n \ge 4$) with cyclically ordered vertices $0, 1, \dots, n - 1$, and let $\mathcal{T}_n$ denote the set of all triangulations of $P_n$ into $n - 2$ triangles by $n - 3$ pairwise non-crossing interior chords, so that $|\mathcal{T}_n| = C_{n-2} = \frac{1}{n-1}\binom{2n-4}{n-2}$. A family $\mathcal{F} \subseteq \mathcal{T}_n$ is \emph{pairwise chord-intersecting} if $T \cap S \neq \emptyset$ for all $T, S \in \mathcal{F}$. Fixing an \emph{ear chord} $e$ connecting two vertices at cyclic perimeter distance~$2$ cuts off one boundary triangle and reduces the remaining region to a convex $(n-1)$-gon; the resulting \emph{ear-star}
+\[
+  \Star_n(e) := \{T \in \mathcal{T}_n : e \in T\}
+\]
+is pairwise chord-intersecting of cardinality $C_{n-3}$. More generally, fixing an interior chord separating $P_n$ into a $(d+2)$-gon and an $(n-d)$-gon ($1 \le d \le n - 3$) yields a star of size $C_d C_{n-2-d}$, which is strictly smaller than $C_{n-3}$ whenever $2 \le d \le n - 4$ by log-convexity of the Catalan sequence~\cite{Frost17}.
+
+On November~26, 2012, Gil Kalai (attributing independent discussion with Karen Meagher) asked on MathOverflow~\cite{Kalai12} whether an Erd\H{o}s--Ko--Rado theorem holds for $\mathcal{T}_n$: \emph{does every pairwise chord-intersecting family $\mathcal{F} \subseteq \mathcal{T}_n$ satisfy $|\mathcal{F}| \le C_{n-3}$?} Dualizing the associahedron identifies $\mathcal{T}_n$ with the facet set of the $(n-3)$-dimensional simplicial associahedron on $\binom{n}{2} - n = n(n-3)/2$ vertices. In 2020, Olarte, Santos, Spreer, and Stump~\cite[Theorem~1.7 and Corollary~1.9]{OSSS20} proved $|\mathcal{F}| \le C_{n-3}$ mathematically for $n \le 7$ (simplicial associahedra of dimension at most~$3$) and reported an uncertified computational check for $n \le 9$~\cite[pp.~2 and~5]{OSSS20}, while leaving $n \ge 10$ and the general conjecture open. In October 2026, Leader and Tan~\cite{LeaderTan26} established upper bounds via shifting-style compressions when triangulations must intersect within restricted chord families $D$ (chords from a fixed vertex, pairwise non-crossing chord sets, or ear sets), noting that their compression operators do not extend to arbitrary interior diagonals. On the formal-verification side, Toru Tanaka~\cite{Tanaka26} formalized the all-$n$ ear-intersecting case (every pair sharing an ear chord) in Lean~4 in December 2026, and the \texttt{open-math-agents} repository~\cite{OMA26} formalized star equality for $n = 4, 5$ and the hexagon non-star upper bound $\HM(6) \le 4$.
+
+In this paper we establish finite-$n$ Erd\H{o}s--Ko--Rado, ear-star equality, Hilton--Milner stability, and fractional-clique results on $\mathcal{T}_n$, all verified by the Lean~4 kernel (\texttt{v4.36.0}) without \texttt{sorry} or \texttt{native\_decide}. Let $G_n = (\mathcal{T}_n, E_n)$ be the diagonal-intersection graph, in which distinct triangulations $T, S \in \mathcal{T}_n$ are adjacent if and only if $T \cap S \neq \emptyset$.
+
+\begin{theorem}[Catalan specification and ear-star attainment for $4 \le n \le 10$]\label{thm:ambient}
+For every integer $n$ with $4 \le n \le 10$, the computable powerset-filtered chord family \texttt{ambientTriangulations}\;$n$ coincides with $\mathcal{T}_n$, satisfies $|\mathcal{T}_n| = C_{n-2}$, and admits an ear chord $e$ whose ear-star $\Star_n(e)$ is pairwise chord-intersecting of cardinality $C_{n-3}$.
+\end{theorem}
+
+\begin{theorem}[Kalai--Meagher bound and ear-star equality through the decagon]\label{thm:ekr}
+Let $4 \le n \le 10$, and let $\mathcal{F} \subseteq \mathcal{T}_n$ be a pairwise chord-intersecting family of triangulations of a convex $n$-gon. Then
+\[
+  |\mathcal{F}| \le C_{n-3},
+\]
+and equality $|\mathcal{F}| = C_{n-3}$ holds if and only if $\mathcal{F} = \Star_n(e)$ for some ear chord $e$ of $P_n$.
+\end{theorem}
+
+Theorem~\ref{thm:ekr} supplies machine-checked proofs for $n = 8, 9$ ($C_5 = 42$ among $132$ triangulations and $C_6 = 132$ among $429$ triangulations), establishes the ear-star equality characterization across $6 \le n \le 10$ (crediting~\cite{OMA26} for $n = 4, 5$), and extends both the upper bound and ear-star equality beyond the computational range of~\cite{OSSS20} to the decagon $n = 10$ ($|\mathcal{F}| \le 429$ among $1{,}430$ triangulations). The general Kalai--Meagher conjecture remains open in Lean for $n \ge 11$ (a standalone computational check settles $n = 11$ in Section~\ref{sec:comp}, leaving $n \ge 12$ open).
+
+Next, we study Hilton--Milner stability: what is the largest cardinality $\HM(n)$ of a non-empty pairwise chord-intersecting family $\mathcal{F} \subseteq \mathcal{T}_n$ with empty common intersection $\bigcap_{T \in \mathcal{F}} T = \emptyset$? As shown in Section~\ref{sec:defs}, no such non-star family exists at $n = 4, 5$, while $\HM(6) = 4 < 5 = C_3$ (upper bound in~\cite{OMA26}). We determine $\HM(7)$ and $\HM(8)$ and show that the extremal witness geometry shifts between $n = 7$ and $n = 8$.
+
+\begin{theorem}[Hilton--Milner bounds and attainment for $n = 7, 8$]\label{thm:hm}
+Among non-empty pairwise chord-intersecting families $\mathcal{F} \subseteq \mathcal{T}_n$ satisfying $\bigcap_{T \in \mathcal{F}} T = \emptyset$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item For $n = 7$, $|\mathcal{F}| \le 11$ ($< 14 = C_4$), and cardinality $11$ is attained by a single-ear near-star family.
+  \item For $n = 8$, $|\mathcal{F}| \le 32$ ($< 42 = C_5$), and cardinality $32$ is attained by the $2$-of-$3$ majority family on three pairwise non-crossing ear chords.
+\end{enumerate}
+\end{theorem}
+
+Finally, many classical Erd\H{o}s--Ko--Rado theorems follow from unweighted fractional-clique, Lov\'{a}sz theta, or Hoffman ratio bounds on the underlying intersection graph. Determining the rational fractional clique numbers $\omega_f(G_n)$ explains why those unweighted relaxations cannot establish $|\mathcal{F}| \le C_{n-3}$ for $n \ge 5$.
+
+\begin{theorem}[Fractional clique numbers for $5 \le n \le 8$]\label{thm:frac}
+The fractional clique numbers $\omega_f(G_n) \in \mathbb{Q}$ of the triangulation intersection graphs $G_n$ for $5 \le n \le 8$ are
+\[
+  \omega_f(G_5) = \frac{5}{2}, \qquad
+  \omega_f(G_6) = 6, \qquad
+  \omega_f(G_7) = \frac{63}{4}, \qquad
+  \omega_f(G_8) = \frac{133}{3},
+\]
+each strictly exceeding the Catalan star bound $C_{n-3} = 2, 5, 14, 42$ by $1/2, 1, 7/4, 7/3$, respectively.
+\end{theorem}
+
+All six theorem statements in \texttt{Challenge.lean} corresponding to Theorems~\ref{thm:ambient}--\ref{thm:frac} are audited against \texttt{Solution.lean} by \texttt{leanprover/comparator} (Section~\ref{sec:formal}), with core definitions aligned token-for-token with open pull request~\texttt{\#9817} of \texttt{google-deepmind/formal-conjectures}~\cite{FC9817}.
+
+\section{Definitions, conventions, and small-polygon subtleties}\label{sec:defs}
+
+Throughout, $\mathbb{N} = \{0, 1, 2, \dots\}$ denotes the nonnegative integers, and natural-number subtraction in Lean~4 truncates at~$0$ ($a - b = 0$ when $a \le b$). Vertices of $P_n$ are labelled $0, 1, \dots, n - 1$ in cyclic order, and each chord is represented canonically as an ordered pair $(a, b) \in \mathbb{N} \times \mathbb{N}$ with $a < b$.
+
+\begin{definition}[Chords, crossings, triangulations, and ears]\label{def:combinatorics}
+Fix $n \in \mathbb{N}$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item A pair $c = (a, b) \in \mathbb{N} \times \mathbb{N}$ is an interior \emph{chord} (\texttt{IsChord}\;$n\;c$) if
+  \[
+    a + 2 \le b < n \quad \text{and} \quad \neg(a = 0 \wedge b = n - 1).
+  \]
+  \item Two pairs $c = (c_1, c_2)$ and $d = (d_1, d_2)$ \emph{cross} (\texttt{Crosses}\;$c\;d$) if their endpoints strictly interleave along $0 < \dots < n - 1$:
+  \[
+    (c_1 < d_1 < c_2 < d_2) \;\vee\; (d_1 < c_1 < d_2 < c_2).
+  \]
+  \item A finite set $T \subseteq \mathbb{N} \times \mathbb{N}$ is a \emph{triangulation} of $P_n$ (\texttt{IsTriangulation}\;$n\;T$) if every $c \in T$ satisfies \texttt{IsChord}\;$n\;c$, no two $c, d \in T$ satisfy \texttt{Crosses}\;$c\;d$, and $|T| = n - 3$.
+  \item A pair $c = (a, b)$ is an \emph{ear chord} (\texttt{IsEar}\;$n\;c$) if \texttt{IsChord}\;$n\;c$ holds and
+  \[
+    b = a + 2 \;\vee\; (a = 0 \wedge b = n - 2) \;\vee\; (a = 1 \wedge b = n - 1).
+  \]
+  \item Given $e \in \mathbb{N} \times \mathbb{N}$, a family $\mathcal{F}$ is the \emph{ear-star} of $e$ (\texttt{IsEarStar}\;$n\;e\;\mathcal{F}$) if \texttt{IsEar}\;$n\;e$ holds and, for all finite chord sets $T$, $T \in \mathcal{F} \iff (\texttt{IsTriangulation}\;n\;T \wedge e \in T)$.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Intersecting families, non-star families, and fractional cliques]\label{def:families}
+Fix $n \in \mathbb{N}$, and let $\mathcal{T}_n^{\mathrm{amb}} = \texttt{ambientTriangulations}\;n$ be the finite set obtained by filtering the $(n-3)$-element subsets of $\{(a, b) \in \{0, \dots, n-1\}^2 : \texttt{IsChord}\;n\;(a, b)\}$ for pairwise non-crossing chords.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item $\mathcal{F}$ is \emph{intersecting} (\texttt{IsIntersecting\allowbreak Family} $n$ $\mathcal{F}$) if every $T \in \mathcal{F}$ satisfies \texttt{IsTriangulation} $n$ $T$ and $T \cap S \neq \emptyset$ for all $T, S \in \mathcal{F}$.
+  \item $\mathcal{F}$ is \emph{non-trivial intersecting} (\texttt{IsNonTrivial\allowbreak Intersecting} $n$ $\mathcal{F}$) if $\mathcal{F}$ is intersecting, $\mathcal{F} \neq \emptyset$, and $\neg\exists c,\, \forall T \in \mathcal{F},\, c \in T$.
+  \item $I$ is \emph{pairwise chord-disjoint} (\texttt{IsDisjoint\allowbreak Triangulation\allowbreak Set} $n$ $I$) if every $T \in I$ satisfies \texttt{IsTriangulation} $n$ $T$ and $T \cap S = \emptyset$ whenever $T, S \in I$ satisfy $T \neq S$.
+  \item A rational weight function $w : \mathrm{Finset}(\mathbb{N} \times \mathbb{N}) \to \mathbb{Q}$ is a \emph{fractional clique} (\texttt{IsFractional\allowbreak Clique} $n$ $w$) if $w(T) \ge 0$ for all $T \in \mathcal{T}_n^{\mathrm{amb}}$ and $\sum_{T \in I} w(T) \le 1$ for every pairwise chord-disjoint set $I$. Here \texttt{HasFractional\allowbreak Clique\allowbreak Number} $n$ $q$ holds when some fractional clique attains $\sum_{T \in \mathcal{T}_n^{\mathrm{amb}}} w(T) = q$ and every fractional clique satisfies $\sum_{T \in \mathcal{T}_n^{\mathrm{amb}}} w(T) \le q$.
+\end{enumerate}
+\end{definition}
+
+Several boundary conventions in Definitions~\ref{def:combinatorics} and~\ref{def:families} deserve explicit note:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Guard against $\mathbb{N}$-subtraction artifacts ($n \le 3$):} For $n \le 2$, $a + 2 \le b < n$ is impossible; for $n = 3$, $a + 2 \le b < 3$ forces $(a, b) = (0, 2)$, which is excluded by $\neg(a = 0 \wedge b = 3 - 1)$. Hence \texttt{IsChord}\;$n\;c$ is uninhabited for $n \le 3$. Requiring \texttt{IsChord}\;$n\;c$ inside \texttt{IsEar}\;$n\;c$ rules out $\mathbb{N}$-truncation pairs such as $(0, 0)$ at $n = 2$ ($0 = 2 - 2$). Moreover, at $n = 3$ the sole triangulation $T = \emptyset$ fails $(T \cap T) \neq \emptyset$, forcing any intersecting family to be empty of size $0 < 1 = C_0$; thus $n \ge 4$ is the natural lower threshold.
+  \item \emph{The $n = 4$ two-ear subtlety:} For every $n \ge 5$, the $n$ pairs at cyclic distance~$2$ are distinct and $P_n$ has $n$ ear chords. At $n = 4$, however, cyclic distance~$2$ identifies $(0, 2)$ with $0 + 2 = 4 - 2$ and $(1, 3)$ with $1 + 2 = 4 - 1$, because a single diagonal of a quadrilateral cuts off two opposite ears simultaneously. Consequently, $P_4$ has $2$ chords and $2$ ears rather than~$4$, with $\mathcal{T}_4 = \{\{(0, 2)\}, \{(1, 3)\}\}$ and two singleton ear-stars of size $1 = C_1$.
+  \item \emph{Vacuity of Hilton--Milner families at $n = 4, 5$:} Including $\mathcal{F} \neq \emptyset$ in \texttt{IsNonTrivial\allowbreak Intersecting} excludes the empty family. At $n = 4$, the two triangulations $\{(0, 2)\}$ and $\{(1, 3)\}$ are disjoint, so every non-empty intersecting family is a singleton and shares its sole chord. At $n = 5$, $P_5$ has $5$ chords (all ears), each triangulation consists of $2$ non-crossing ears sharing an endpoint, and $G_5$ is isomorphic to the $5$-cycle $C_5$. Every clique in $C_5$ has cardinality~$1$ or~$2$; a singleton shares both of its chords, and an adjacent pair shares~$1$ chord. Thus no non-star intersecting family exists for $n = 4$ or $n = 5$, and non-trivial intersecting families begin at $n = 6$ ($\HM(6) = 4 < 5 = C_3$).
+  \item \emph{Irreflexive disjointness in fractional cliques:} Requiring $T \neq S$ in \texttt{IsDisjoint\allowbreak Triangulation\allowbreak Set} ensures that each singleton $\{T\}$ ($T \in \mathcal{T}_n$) is an independent set, enforcing $w(T) \le 1$ for $n \ge 4$ where $T \neq \emptyset$ prevents $T \cap T = \emptyset$.
+\end{itemize}
+
+Table~\ref{tab:invariants} summarizes the combinatorial and extremal invariants across $4 \le n \le 11$, separating Lean-verified theorems from standalone computational benchmarks.
+
+\begin{table}[htbp]
+\centering
+\caption{Combinatorial, Erd\H{o}s--Ko--Rado, Hilton--Milner, and fractional-clique invariants on convex $n$-gon triangulations. Values in bold are verified in Lean~4; starred entries ($^\ast$) are computational benchmarks (Section~\ref{sec:comp}) not verified in Lean.}\label{tab:invariants}
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+$n$ & Chords & Ears & $|\mathcal{T}_n| = C_{n-2}$ & Star $C_{n-3}$ & $D_n$ orbits & EKR nodes & $\HM(n)$ & HM nodes & $\omega_f(G_n)$ \\
+\midrule
+$4$ & $2$ & $2$ & $\mathbf{2}$ & $\mathbf{1}$ & $1$ & $1$ & vacuous & --- & $1^\dagger$ \\
+$5$ & $5$ & $5$ & $\mathbf{5}$ & $\mathbf{2}$ & $1$ & $3$ & vacuous & --- & $\mathbf{5/2}$ \\
+$6$ & $9$ & $6$ & $\mathbf{14}$ & $\mathbf{5}$ & $3$ & $11$ & $4^\dagger$ & $7^\ast$ & $\mathbf{6}$ \\
+$7$ & $14$ & $7$ & $\mathbf{42}$ & $\mathbf{14}$ & $4$ & $30$ & $\mathbf{11}$ & $38$ & $\mathbf{63/4}$ \\
+$8$ & $20$ & $8$ & $\mathbf{132}$ & $\mathbf{42}$ & $12$ & $97$ & $\mathbf{32}$ & $1{,}418$ & $\mathbf{133/3}$ \\
+$9$ & $27$ & $9$ & $\mathbf{429}$ & $\mathbf{132}$ & $27$ & $297$ & $[107, 131]^\ast$ & --- & --- \\
+$10$ & $35$ & $10$ & $\mathbf{1{,}430}$ & $\mathbf{429}$ & $82$ & $942$ & --- & --- & --- \\
+$11$ & $44$ & $11$ & $4{,}862^\ast$ & $1{,}430^\ast$ & $228^\ast$ & $3{,}098^\ast$ & --- & --- & --- \\
+\bottomrule
+\end{tabular}\\[3pt]
+$^\dagger$Unselected Lean companions in \texttt{KalaiMeagher/Companions.lean} prove $\omega_f(G_4) = 1$ and witness attainment $\HM(6) \ge 4$; the upper bound $\HM(6) \le 4$ is proved in Lean in~\cite{OMA26} and checked via the $7$-node tree in \texttt{verify/verify\_kalai\_meagher.py}.
+}
+\end{table}
+
+\section{Dihedral orbit peeling, certificate trees, and Hilton--Milner geometry}\label{sec:trees}
+
+At $n = 10$, $\mathcal{T}_{10}$ has $1{,}430$ triangulations on $35$ chords, and naive maximum-clique enumeration is far too large for in-kernel reduction. We compress both the Erd\H{o}s--Ko--Rado and Hilton--Milner proofs into compact static certificate trees by exploiting dihedral symmetry peeling and witness-guided pruning.
+
+\subsection{Dihedral \texorpdfstring{$D_n$}{Dn} orbit-peeling invariance}
+The dihedral group $D_n$ of order $2n$ acts on $\{0, \dots, n-1\}$ via rotations and reflections $x \mapsto (\pm x + s) \bmod n$ ($0 \le s < n$). Because cyclic adjacency and strict endpoint interleaving are preserved under cyclic shifts and order reversal, each $g \in D_n$ induces a graph automorphism of $G_n = (\mathcal{T}_n, E_n)$ that permutes ear chords (hence ear-stars) and preserves common chord intersections ($\bigcap_{T \in g(\mathcal{F})} T = g\bigl(\bigcap_{T \in \mathcal{F}} T\bigr)$).
+
+\begin{lemma}[Soundness of sequential dihedral orbit peeling]\label{lem:peeling}
+Let $V = \mathcal{T}_n$ be partitioned into $D_n$-orbits $O_0, O_1, \dots, O_{R-1}$ in any fixed order, with chosen representatives $r_j \in O_j$. Set $A_0 = V$ and $A_j = V \setminus (O_0 \cup \dots \cup O_{j-1})$ for $1 \le j \le R$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item Every residual set $A_j$ is $D_n$-invariant: $g(A_j) = A_j$ for all $g \in D_n$.
+  \item Every non-empty intersecting family $\mathcal{F} \subseteq V$ maps under some $g \in D_n$ to an intersecting family $\mathcal{F}' = g(\mathcal{F})$ satisfying $|\mathcal{F}'| = |\mathcal{F}|$ and
+  \[
+    r_{j_0} \in \mathcal{F}' \subseteq \{r_{j_0}\} \cup \bigl((A_{j_0} \setminus \{r_{j_0}\}) \cap N_{G_n}(r_{j_0})\bigr)
+  \]
+  for some stage $0 \le j_0 < R$. Furthermore, $\mathcal{F}'$ is an ear-star if and only if $\mathcal{F}$ is an ear-star, and $\bigcap_{T \in \mathcal{F}'} T = \emptyset$ if and only if $\bigcap_{T \in \mathcal{F}} T = \emptyset$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), each $g \in D_n$ acts injectively on the finite set $V$ and maps every $O_i$ into $O_i$, so $g(O_i) = O_i$ and therefore $g(x) \in O_i \iff x \in O_i$ for all $x \in V$. Taking complements in $V$ gives $g(A_j) = A_j$ for every $j$.
+
+For~(ii), since $\mathcal{F} \neq \emptyset$ and $V = \bigsqcup_{j=0}^{R-1} O_j$, the set $\{j : \mathcal{F} \cap O_j \neq \emptyset\}$ is non-empty; let $j_0$ be its least element. Then $\mathcal{F} \cap O_i = \emptyset$ for every $i < j_0$, so $\mathcal{F} \subseteq A_{j_0}$ with no elements removed by earlier stages. Choose $u_0 \in \mathcal{F} \cap O_{j_0}$. By transitivity of $D_n$ on $O_{j_0}$, there exists $g \in D_n$ such that $g(u_0) = r_{j_0}$. By~(i), $\mathcal{F}' := g(\mathcal{F}) \subseteq g(A_{j_0}) = A_{j_0}$, and $r_{j_0} = g(u_0) \in \mathcal{F}'$. Since $g$ is an automorphism of $G_n$, $|\mathcal{F}'| = |\mathcal{F}|$ and every $T \in \mathcal{F}' \setminus \{r_{j_0}\}$ intersects $r_{j_0}$, placing $\mathcal{F}'$ inside $\{r_{j_0}\} \cup ((A_{j_0} \setminus \{r_{j_0}\}) \cap N_{G_n}(r_{j_0}))$. Finally, because $g$ and $g^{-1}$ permute the ear-stars of $P_n$ and commute with chord intersection, $\mathcal{F}' = \Star_n(e')$ holds if and only if $\mathcal{F} = \Star_n(g^{-1}(e'))$, and $\bigcap_{T \in \mathcal{F}'} T = \emptyset$ holds if and only if $\bigcap_{T \in \mathcal{F}} T = \emptyset$.
+\end{proof}
+
+Notice that Lemma~\ref{lem:peeling} holds for \emph{any} ordering of the orbits $O_0, \dots, O_{R-1}$: peeling orbits in ascending order of intersection degree removes sparse triangulations early while preserving $D_n$-invariance of $A_j$ at every stage. At $n = 10$, this reduces all $1{,}430$ triangulations across $82$ $D_{10}$-orbits to $942$ static tree nodes ($1{,}381$ nodes combined across $4 \le n \le 10$).
+
+\subsection{Complement-coloring certificates for upper bounds and ear-star equality}
+Within each orbit stage $j_0$, the verifier traverses a finite tree whose state is an ordered intersecting clique $Q$ of depth $d = |Q| \ge 1$ (initialized to $Q = [r_{j_0}]$) together with a candidate set $C \subseteq A_{j_0} \setminus Q$ of triangulations intersecting every member of $Q$.
+
+\begin{lemma}[Simultaneous upper-bound and equality certificate soundness]\label{lem:ekr-tree}
+Fix a target integer $K \ge 1$ ($K = C_{n-3}$). Suppose a recursive certificate tree starting at $(Q, C)$ satisfies at every node:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item At a \emph{leaf} node, $C = \emptyset$, $|Q| \le K$, and whenever $|Q| = K$, an ear chord $e$ is supplied with $Q = \Star_n(e)$ as sets.
+  \item At an internal \emph{branch-prune} node with $d = |Q| < K$, a sequence of distinct vertices $v_1, \dots, v_b \in C$ is chosen; setting $C_0 = C$ and $C_k = C_{k-1} \setminus \{v_k\}$ ($1 \le k \le b$), the $k$-th child recursively certifies $(Q \cup \{v_k\}, C_k \cap N_{G_n}(v_k))$, and on the unbranched remainder $P = C_b$ a function $c : P \to \{0, \dots, B - 1\}$ is supplied with
+  \[
+    d + B < K \qquad \text{and} \qquad \forall u, v \in P,\; (u \neq v \wedge c(u) = c(v)) \implies u \cap v = \emptyset.
+  \]
+\end{enumerate}
+Then every pairwise chord-intersecting family $S \subseteq Q \cup C$ satisfies $|S| \le K$, and if $|S| = K$, then $S = \Star_n(e)$ for some ear chord $e$.
+\end{lemma}
+
+\begin{proof}
+We induct on the structure of the certificate tree. At a leaf node, $C = \emptyset$ gives $S \subseteq Q$, so $|S| \le |Q| \le K$; if $|S| = K$, then $|Q| = K$ forces $S = Q = \Star_n(e)$.
+
+At an internal node, let $S \subseteq Q \cup C$ be pairwise chord-intersecting. If $S \cap \{v_1, \dots, v_b\} \neq \emptyset$, let $k \in \{1, \dots, b\}$ be the least index with $v_k \in S$. Then $v_1, \dots, v_{k-1} \notin S$, so $S \setminus (Q \cup \{v_k\}) \subseteq C_k$; since $v_k \in S$ and $S$ is pairwise intersecting, every element of $S \setminus (Q \cup \{v_k\})$ lies in $C_k \cap N_{G_n}(v_k)$, placing $S \subseteq (Q \cup \{v_k\}) \cup (C_k \cap N_{G_n}(v_k))$ where the induction hypothesis on the $k$-th child applies.
+
+Otherwise $S \cap \{v_1, \dots, v_b\} = \emptyset$, so $S \subseteq Q \cup P$. Write $S_1 = S \cap Q$ ($|S_1| \le d$) and $S_2 = S \setminus Q \subseteq P$. For any distinct $u, v \in S_2$, we have $u \cap v \neq \emptyset$ because $S$ is intersecting, whence $c(u) \neq c(v)$ by hypothesis~(b). Thus $c|_{S_2} : S_2 \to \{0, \dots, B - 1\}$ is injective (forcing $S_2 = \emptyset$ when $B = 0$), so $|S_2| \le B$ and
+\[
+  |S| = |S_1| + |S_2| \le d + B < K.
+\]
+In particular, $|S| = K$ cannot occur on the pruned remainder $P$, completing the induction.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:ambient} and~\ref{thm:ekr}]
+For each $4 \le n \le 10$, pruning enumeration over the $n(n-3)/2 \le 35$ chords builds the duplicate-free list of all $(n-3)$-element pairwise non-crossing chord sets, proves extensional equality with \texttt{ambientTriangulations}\;$n$ and \texttt{IsTriangulation}\;$n$, verifies $|\mathcal{T}_n| = C_{n-2}$ ($2, 5, 14, 42, 132, 429, 1{,}430$) and $|\Star_n(e)| = C_{n-3}$ ($1, 2, 5, 14, 42, 132, 429$) for every ear chord $e$, and establishes a bijection onto \texttt{UInt64} chord bitmasks under which $(T \cap S) \neq \emptyset$ reduces to bitwise $(\mathrm{mask}(T) \mathbin{\&} \mathrm{mask}(S)) \neq 0$ (Theorem~\ref{thm:ambient}).
+
+For Theorem~\ref{thm:ekr}, every ear-star $\Star_n(e)$ is pairwise chord-intersecting of cardinality $C_{n-3}$, giving the reverse implication of the biconditional. Conversely, for each $4 \le n \le 10$, the static $D_n$-peeled certificate tree of Table~\ref{tab:invariants} ($1, 3, 11, 30, 97, 297, 942$ nodes) satisfies all hypotheses of Lemmas~\ref{lem:peeling} and~\ref{lem:ekr-tree} with $K = C_{n-3}$ ($0$ non-ear or over-target leaves, and $2$ ear-star representative leaves for $n \ge 5$, $1$ at $n = 4$), proving $|\mathcal{F}| \le C_{n-3}$ and forcing every family with $|\mathcal{F}| = C_{n-3}$ to equal $\Star_n(e)$ for some ear $e$.
+\end{proof}
+
+\subsection{Hilton--Milner pruning and the geometric shift from \texorpdfstring{$n = 7$}{n = 7} to \texorpdfstring{$n = 8$}{n = 8}}
+To bound non-star intersecting families ($\bigcap_{T \in S} T = \emptyset$) by a constant $H = \HM(n)$, the Hilton--Milner tree checker replaces the strict remainder inequality $d + B < K$ in Lemma~\ref{lem:ekr-tree}(b) by the weak inequality $d + B \le H$ (since equality $|S| = H$ is permitted) and adds two sound star-elimination rules on the remainder $P = C_b$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \emph{Explicit \texttt{common\_chord} pruning:} If a chord $c_0$ belongs to every $T \in Q$ and every $u \in P$, then for any $S \subseteq Q \cup P$ meeting $Q$ (in particular any $S$ routed through the active branch sequence, since $r_{j_0} \in S$ at the root and each branched child requires $v_k \in S$), $c_0 \in \bigcap_{T \in S} T$, contradicting $\bigcap_{T \in S} T = \emptyset$.
+  \item \emph{Bitwise \texttt{candDisjointMask} unavoidable-chord pruning:} Represent each $T \in \mathcal{T}_n$ as a \texttt{UInt64} bitmask $\mathrm{mask}(T)$ over the $n(n-3)/2 < 64$ chords (with high bits $\ge n(n-3)/2$ equal to~$0$). Let
+  \[
+    \mathrm{interMask}(Q) := \bigwedge_{T \in Q} \mathrm{mask}(T), \qquad
+    \mathrm{candDisjointMask}(P) := \bigvee_{u \in P} \sim\!\mathrm{mask}(u).
+  \]
+  Bit $b$ is set in $\mathrm{candDisjointMask}(P)$ if and only if at least one $u \in P$ omits chord~$b$. Therefore, if $(\mathrm{candDisjointMask}(P) \mathbin{\&} \mathrm{interMask}(Q)) \neq \mathrm{interMask}(Q)$, some bit $b$ set in $\mathrm{interMask}(Q)$ is clear in $\mathrm{candDisjointMask}(P)$, meaning chord~$b$ belongs to every $T \in Q \cup P$ (equivalently, $\bigwedge_{u \in P} \mathrm{mask}(u) \mathbin{\&} \mathrm{interMask}(Q) \neq 0$, as evaluated by \texttt{foldAndFast} in the packed $60$-bit scalar verifier) and eliminating all non-star subfamilies $S \subseteq Q \cup P$.
+\end{enumerate}
+Combining pivot branching on chords missed by few candidates with Tomita--Segundo maximum-cardinality-search Kempe single-vertex color swaps compresses the octagon upper-bound tree ($\HM(8) \le 32$) from $111{,}393$ raw search nodes down to $1{,}418$ static nodes ($879$ coloring prunes and $539$ chord prunes; $38$ nodes at $n = 7$).
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize}]
+  % Panel (a): Octagon ear-star Star((0,2)), size 42
+  \begin{scope}[xshift=0cm]
+    \fill[blue!10] ({1.55*cos(90)},{1.55*sin(90)}) -- ({1.55*cos(45)},{1.55*sin(45)}) -- ({1.55*cos(0)},{1.55*sin(0)}) -- cycle;
+    \foreach \i in {0,...,7} {
+      \pgfmathsetmacro{\ang}{90 - 45*\i}
+      \coordinate (A\i) at ({\ang}:1.55);
+    }
+    \draw[thick, gray!80!black] (A0)--(A1)--(A2)--(A3)--(A4)--(A5)--(A6)--(A7)--cycle;
+    \draw[gray!55, densely dashed, semithick] (A0)--(A4) (A0)--(A6) (A2)--(A4) (A4)--(A6);
+    \draw[blue!75!black, ultra thick] (A0)--(A2);
+    \foreach \i in {0,...,7} {
+      \pgfmathsetmacro{\ang}{90 - 45*\i}
+      \fill (A\i) circle (1.5pt);
+      \node at ({\ang}:1.83) {$\i$};
+    }
+    \node[text width=5.75cm, align=center, anchor=north] at (0,-2.22) {(a) Octagon ear-star $\Star_8((0,2))$\\$|\mathcal{F}| = C_5 = 42$ (common ear $(0,2)$)};
+  \end{scope}
+
+  % Panel (b): Heptagon HM(7) = 11 single-ear near-star
+  \begin{scope}[xshift=6.3cm]
+    \fill[blue!8] ({1.55*cos(90)},{1.55*sin(90)}) -- ({1.55*cos(90-360/7)},{1.55*sin(90-360/7)}) -- ({1.55*cos(90-720/7)},{1.55*sin(90-720/7)}) -- cycle;
+    \foreach \i in {0,...,6} {
+      \pgfmathsetmacro{\ang}{90 - (360/7)*\i}
+      \coordinate (B\i) at ({\ang}:1.55);
+    }
+    \draw[thick, gray!80!black] (B0)--(B1)--(B2)--(B3)--(B4)--(B5)--(B6)--cycle;
+    \draw[green!50!black, very thick] (B2)--(B4)--(B6)--cycle;
+    \draw[red!75!black, densely dashed, very thick] (B1)--(B6);
+    \draw[blue!75!black, ultra thick] (B0)--(B2);
+    \foreach \i in {0,...,6} {
+      \pgfmathsetmacro{\ang}{90 - (360/7)*\i}
+      \fill (B\i) circle (1.5pt);
+      \node at ({\ang}:1.83) {$\i$};
+    }
+    \node[text width=5.75cm, align=center, anchor=north] at (0,-2.22) {(b) Heptagon witness $\mathcal{W}_7$ ($\HM(7)=11$)\\ear $(0,2)$ ($10/11$) vs.\ $T_0$ triangle + $(1,6)$};
+  \end{scope}
+
+  % Panel (c): Octagon HM(8) = 32 symmetric 3-ear majority witness
+  \begin{scope}[xshift=12.6cm]
+    \foreach \i in {0,...,7} {
+      \pgfmathsetmacro{\ang}{90 - 45*\i}
+      \coordinate (C\i) at ({\ang}:1.55);
+    }
+    \fill[blue!10] (C0)--(C1)--(C2)--cycle;
+    \fill[blue!10] (C3)--(C4)--(C5)--cycle;
+    \fill[blue!10] (C5)--(C6)--(C7)--cycle;
+    \draw[thick, gray!80!black] (C0)--(C1)--(C2)--(C3)--(C4)--(C5)--(C6)--(C7)--cycle;
+    \draw[green!50!black, densely dashed, semithick] (C0)--(C3) (C0)--(C5);
+    \draw[blue!75!black, ultra thick] (C0)--(C2) (C3)--(C5) (C5)--(C7);
+    \foreach \i in {0,...,7} {
+      \pgfmathsetmacro{\ang}{90 - 45*\i}
+      \fill (C\i) circle (1.5pt);
+      \node at ({\ang}:1.83) {$\i$};
+    }
+    \node[text width=5.75cm, align=center, anchor=north] at (0,-2.22) {(c) Octagon witness $\mathcal{W}_8$ ($\HM(8)=32$)\\$2$-of-$3$ ears $\{(0,2),(3,5),(5,7)\}$ ($23/32$ each)};
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{Comparison of extremal chord geometries: (a) an octagon ear-star of size $C_5 = 42$; (b) the heptagon non-star witness $\mathcal{W}_7$ of size $\HM(7) = 11$, formed by adjoining $T_0 = \{(1,6),(2,4),(2,6),(4,6)\}$ to the $10$ triangulations in $\Star_7((0,2))$ meeting $T_0$; and (c) the octagon $2$-of-$3$ ear-majority witness $\mathcal{W}_8$ of size $\HM(8) = 32$.}\label{fig:witnesses}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hm}]
+The upper bounds $|\mathcal{F}| \le 11$ ($n = 7$) and $|\mathcal{F}| \le 32$ ($n = 8$) follow from Lemma~\ref{lem:peeling} together with the $38$-node and $1{,}418$-node static Hilton--Milner trees verified in Lean~4. We construct the attaining witnesses explicitly without computer assistance (Figure~\ref{fig:witnesses}(b)--(c)):
+
+\smallskip
+\noindent\emph{Case $n = 7$ ($\HM(7) = 11$):} Set $T_0 = \{(1, 6), (2, 4), (2, 6), (4, 6)\} \in \mathcal{T}_7$ and define
+\[
+  \mathcal{W}_7 := \{T_0\} \cup \{T \in \Star_7((0, 2)) : T \cap T_0 \neq \emptyset\}.
+\]
+Because $(1, 6)$ crosses $(0, 2)$, $(0, 2) \notin T_0$. Every two members of $\Star_7((0, 2))$ share $(0, 2)$ and every member of $\mathcal{W}_7 \setminus \{T_0\}$ intersects $T_0$, so $\mathcal{W}_7$ is pairwise chord-intersecting. A triangulation $T \in \Star_7((0, 2))$ avoids $T_0$ if and only if its remaining three chords triangulate the hexagon $H = \{0, 2, 3, 4, 5, 6\}$ while avoiding $(2, 4)$, $(2, 6)$, and $(4, 6)$ (as $(0, 2)$ already separates vertex~$1$ from~$6$). In $H$: if $(3, 5) \in T$, the remaining two chords triangulate the pentagon $\{0, 2, 3, 5, 6\}$ ($C_3 = 5$ triangulations) while avoiding ear $(2, 6)$ ($C_2 = 2$ triangulations), giving $5 - 2 = 3$ triangulations; if $(3, 5) \notin T$, avoiding $(2, 4)$ and $(4, 6)$ prevents vertex~$4$ from being cut off as an ear of $H$, forcing $(0, 4) \in T$ and then $(0, 3), (0, 5) \in T$, giving $1$ further triangulation $\{(0, 2), (0, 3), (0, 4), (0, 5)\}$. Hence $|\Star_7((0, 2)) \cap N_{G_7}(T_0)| = 14 - 4 = 10$ and $|\mathcal{W}_7| = 11$. Moreover, $(0, 2) \notin T_0$, $\{(0, 2), (0, 5), (2, 4), (2, 5)\} \in \mathcal{W}_7$ avoids $(2, 6)$ and $(4, 6)$, and $\{(0, 2), (0, 3), (3, 6), (4, 6)\} \in \mathcal{W}_7$ avoids $(2, 4)$, so $\bigcap_{T \in \mathcal{W}_7} T = \emptyset$.
+
+\smallskip
+\noindent\emph{Case $n = 8$ ($\HM(8) = 32$):} Let $E_3 = \{(0, 2), (3, 5), (5, 7)\}$ be three pairwise non-crossing ear chords of $P_8$, and define the $2$-of-$3$ majority family
+\[
+  \mathcal{W}_8 := \{T \in \mathcal{T}_8 : |T \cap E_3| \ge 2\}.
+\]
+By the pigeonhole principle on the $3$-element set $E_3$, any $T, S \in \mathcal{W}_8$ satisfy $|T \cap S \cap E_3| \ge 2 + 2 - 3 = 1$, so $\mathcal{W}_8$ is pairwise chord-intersecting. Triangulations containing all three ears in $E_3$ correspond to triangulations of the central pentagon $\{0, 2, 3, 5, 7\}$, of which there are $C_3 = 5$. Triangulations containing a prescribed pair of ears in $E_3$ correspond to triangulations of the resulting hexagon, of which there are $C_4 = 14$, so $C_4 - C_3 = 9$ triangulations contain that pair and omit the remaining ear of $E_3$. Summing over all $\binom{3}{2} = 3$ pairs gives
+\[
+  |\mathcal{W}_8| = 3(C_4 - C_3) + C_3 = 3(14 - 5) + 5 = 32,
+\]
+with each ear in $E_3$ appearing in $9 + 9 + 5 = 23$ members ($23/32$). No ear in $E_3$ belongs to all of $\mathcal{W}_8$ (each is missed by $9$ members), and no other chord belongs to all $5$ triangulations of the pentagon $\{0, 2, 3, 5, 7\}$ (for instance, $(0, 3)$ and $(0, 5)$ each appear in $2$ of those $5$ and in $10/32$ overall), whence $\bigcap_{T \in \mathcal{W}_8} T = \emptyset$. (A single-ear near-star $\{T_0\} \cup (\Star_8((0, 2)) \cap N_{G_8}(T_0))$ also reaches $1 + (42 - 11) = 32$ at $n = 8$, tying $\mathcal{W}_8$.)
+\end{proof}
+
+\section{Fractional-clique obstructions and linear-programming duality}\label{sec:lp}
+
+Let $\mathcal{I}(G_n)$ denote the collection of all pairwise chord-disjoint subsets $I \subseteq \mathcal{T}_n$ (independent sets of $G_n$). Because each $T \in \mathcal{T}_n$ uses $n - 3$ chords out of $n(n-3)/2$, every $I \in \mathcal{I}(G_n)$ satisfies $|I| \le \lfloor n/2 \rfloor$. Consequently, $\mathcal{I}(G_n) \setminus \{\emptyset\}$ is modest in size for small $n$: it has $3, 10, 50, 392, 5{,}044$ non-empty disjoint sets for $n = 4, 5, 6, 7, 8$, respectively.
+
+\begin{lemma}[Weak linear-programming duality for $\omega_f(G_n)$]\label{lem:lp-duality}
+Let $w : \mathcal{T}_n \to \mathbb{Q}_{\ge 0}$ satisfy $\sum_{T \in I} w(T) \le 1$ for every $I \in \mathcal{I}(G_n)$, and let $\{(I_k, y_k)\}_{k=1}^s$ be a collection of sets $I_k \in \mathcal{I}(G_n)$ with weights $y_k \in \mathbb{Q}_{\ge 0}$ satisfying $\sum_{k : T \in I_k} y_k \ge 1$ for every $T \in \mathcal{T}_n$. Then
+\[
+  \sum_{T \in \mathcal{T}_n} w(T) \le \sum_{k=1}^s y_k.
+\]
+In particular, if $\sum_{T \in \mathcal{T}_n} w_0(T) = q = \sum_{k=1}^s y_k$ for one primal feasible $w_0$ and one dual cover $\{(I_k, y_k)\}$, then \texttt{HasFractionalCliqueNumber}\;$n\;q$ holds.
+\end{lemma}
+
+\begin{proof}
+Using $w(T) \ge 0$, $\sum_{k : T \in I_k} y_k \ge 1$, $y_k \ge 0$, and $\sum_{T \in I_k} w(T) \le 1$, exchanging summation order gives
+\[
+  \sum_{T \in \mathcal{T}_n} w(T)
+  \le \sum_{T \in \mathcal{T}_n} w(T) \sum_{k : T \in I_k} y_k
+  = \sum_{k=1}^s y_k \sum_{T \in I_k} w(T)
+  \le \sum_{k=1}^s y_k. \qedhere
+\]
+\end{proof}
+
+Table~\ref{tab:lp} records the $D_n$-orbit-uniform primal weights and deletion-irreducible dual covers certifying $\omega_f(G_n)$ for $4 \le n \le 8$.
+
+\begin{table}[htbp]
+\centering
+\caption{Primal $D_n$-orbit weights and deletion-irreducible dual covers for $\omega_f(G_n)$ ($4 \le n \le 8$).}\label{tab:lp}
+{\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrrp{5.5cm}rr@{}}
+\toprule
+$n$ & $C_{n-3}$ & $\omega_f(G_n)$ & $\omega_f - C_{n-3}$ & $D_n$-orbit sizes and primal weights & $|\mathcal{I}(G_n)|_{\neq\emptyset}$ & Dual size (LCM) \\
+\midrule
+$4$ & $1$ & $1$ & $0$ & $(2)$ at $1/2$ & $3$ & $1$ ($1$) \\
+$5$ & $2$ & $5/2$ & $+1/2$ & $(5)$ at $1/2$ & $10$ & $5$ ($2$) \\
+$6$ & $5$ & $6$ & $+1$ & $(6, 6, 2)$ at $(1/2, 1/3, 1/2)$ & $50$ & $6$ ($1$) \\
+$7$ & $14$ & $63/4$ & $+7/4$ & $(7, 14, 7, 14)$ at $(1/2, 1/4, 1/4, 1/2)$ & $392$ & $31$ ($4$) \\
+$8$ & $42$ & $133/3$ & $+7/3$ & $1{\times}(8)$ at $1/2$; $5{\times}(16), 3{\times}(8)$ at $1/3$; $2{\times}(8)$ at $1/4$; $1{\times}(4)$ at $5/12$ & $5{,}044$ & $63$ ($3$) \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:frac}]
+At $n = 4$ (an unselected companion baseline), assigning weight $1/2$ to both $\{(0, 2)\}$ and $\{(1, 3)\}$ and weight $1$ to the single disjoint pair $I_1 = \mathcal{T}_4$ yields $\omega_f(G_4) = 1 = C_1$. For $5 \le n \le 8$, the $D_n$-orbit-uniform assignments $w_0$ in Table~\ref{tab:lp} sum to:
+\begin{align*}
+  n = 5 &:\quad 5 \cdot \tfrac{1}{2} = \tfrac{5}{2} > 2 = C_2, \\
+  n = 6 &:\quad 6 \cdot \tfrac{1}{2} + 6 \cdot \tfrac{1}{3} + 2 \cdot \tfrac{1}{2} = 3 + 2 + 1 = 6 > 5 = C_3, \\
+  n = 7 &:\quad 7 \cdot \tfrac{1}{2} + 14 \cdot \tfrac{1}{4} + 7 \cdot \tfrac{1}{4} + 14 \cdot \tfrac{1}{2} = \tfrac{63}{4} > 14 = C_4, \\
+  n = 8 &:\quad 8 \cdot \tfrac{1}{2} + 104 \cdot \tfrac{1}{3} + 16 \cdot \tfrac{1}{4} + 4 \cdot \tfrac{5}{12} = 4 + \tfrac{104}{3} + 4 + \tfrac{5}{3} = \tfrac{133}{3} > 42 = C_5.
+\end{align*}
+Clearing denominators by the least common multiples $2, 6, 4, 12$ (primal) and $2, 1, 4, 3$ (dual), the Lean~4 primal branch-and-bound checker verifies $\sum_{T \in I} w_0(T) \le 1$ across every $I \in \mathcal{I}(G_n)$, and the dual checker verifies $\sum_{k : T \in I_k} y_k \ge 1$ on all $M = 5, 14, 42, 132$ triangulations for the exported covers of sizes $5, 6, 31, 63$ with $\sum_k y_k = 5/2, 6, 63/4, 133/3$. Lemma~\ref{lem:lp-duality} concludes \texttt{HasFractionalCliqueNumber} for each $5 \le n \le 8$.
+\end{proof}
+
+\subsection{Why unweighted LP, Lov\'{a}sz-theta, and Hoffman relaxations fail for \texorpdfstring{$n \ge 5$}{n >= 5}}
+Theorem~\ref{thm:frac} explains a structural barrier separating polygon triangulations from classical vertex-transitive Erd\H{o}s--Ko--Rado settings:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \emph{Unweighted fractional-clique LP relaxation:} Any proof of $|\mathcal{F}| \le C_{n-3}$ via unweighted fractional covering of $\mathcal{T}_n$ by pairwise chord-disjoint sets requires $\omega_f(G_n) = \chi_f(\overline{G_n}) \le C_{n-3}$, which fails for every $5 \le n \le 8$ with growing gap $1/2, 1, 7/4, 7/3$.
+  \item \emph{Lov\'{a}sz theta and unweighted Hoffman spectral bounds:} Already at $n = 5$, $G_5 \cong \overline{G_5} \cong C_5$ is $2$-regular and vertex-transitive with adjacency eigenvalues $2\cos(2\pi j/5)$ ($0 \le j < 5$) and least eigenvalue $\lambda_{\min} = -(1 + \sqrt{5})/2$; both Lov\'{a}sz's theta number $\vartheta(\overline{G_5})$ and Hoffman's unweighted ratio bound $5 / (1 - 2/\lambda_{\min})$ equal $\sqrt{5} \approx 2.2361 > 2 = C_2$. For $n \ge 6$, $G_n$ is not regular (degrees span $[8, 9]$ at $n = 6$, $[27, 30]$ at $n = 7$, and $[89, 105]$ at $n = 8$), so the unweighted regular-graph Hoffman ratio formula does not apply directly; any spectral proof for general $n$ would require carefully constructed non-uniform vertex or edge weights.
+\end{enumerate}
+
+\section{Formalization in Lean 4}\label{sec:formal}
+
+The formalization is built on Lean~4 toolchain \texttt{leanprover/\allowbreak lean4:\allowbreak v4.36.0} and Mathlib \texttt{v4.36.0} (commit \texttt{fc4f59e5\allowbreak 77feb1a4\allowbreak 956671bc\allowbreak 04ac18aa\allowbreak af8cd842})~\cite{Mathlib20}, using Lean's \texttt{module} system with \texttt{autoImplicit = false} and \texttt{relaxedAutoImplicit = false}. Every target proof compiles without \texttt{sorry} or \texttt{native\_decide} and depends solely on the three foundational Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+The repository is organized around a frozen \texttt{Challenge}/\texttt{Solution} module architecture:
+\begin{itemize}[leftmargin=2em]
+  \item \texttt{Challenge.lean}: frozen specification module stating the ten definitions of Definitions~\ref{def:combinatorics}--\ref{def:families} and the six target theorems audited by \texttt{comparator.json}:
+  \begin{enumerate}[label=(\arabic*),leftmargin=1.8em]
+    \item \texttt{KalaiMeagher.\allowbreak ambientTriangulations\_\allowbreak spec\_\allowbreak and\_\allowbreak card} (Theorem~\ref{thm:ambient});
+    \item \texttt{KalaiMeagher.\allowbreak kalai\_\allowbreak triangulations\_\allowbreak le\_\allowbreak ten} (Theorem~\ref{thm:ekr}, upper bound);
+    \item \texttt{KalaiMeagher.\allowbreak kalai\_\allowbreak triangulations\_\allowbreak eq\_\allowbreak catalan\_\allowbreak iff} (Theorem~\ref{thm:ekr}, ear-star equality);
+    \item \texttt{KalaiMeagher.\allowbreak hilton\_\allowbreak milner\_\allowbreak seven} (Theorem~\ref{thm:hm}(i));
+    \item \texttt{KalaiMeagher.\allowbreak hilton\_\allowbreak milner\_\allowbreak eight} (Theorem~\ref{thm:hm}(ii));
+    \item \texttt{KalaiMeagher.\allowbreak fractional\_\allowbreak clique\_\allowbreak five\_\allowbreak to\_\allowbreak eight} (Theorem~\ref{thm:frac}).
+  \end{enumerate}
+  \item \texttt{Solution.lean}: top-level proof entry point exporting all six target theorems above and importing \texttt{KalaiMeagher.\allowbreak Defs}, \texttt{KalaiMeagher.\allowbreak Enumeration}, \texttt{KalaiMeagher.\allowbreak Companions}, \texttt{KalaiMeagher.\allowbreak CertTree}, \texttt{KalaiMeagher.\allowbreak Fractional\allowbreak Clique}, \texttt{KalaiMeagher.\allowbreak Bridge}, and \texttt{KalaiMeagher.\allowbreak Certificates}.
+  \item \texttt{KalaiMeagher/\allowbreak Defs.lean}: combinatorial definitions matching \texttt{Challenge.lean} together with constructive \texttt{Decidable} instances for chords, crossings, triangulations, and ears.
+  \item \texttt{KalaiMeagher/\allowbreak Enumeration.lean}: pruning non-crossing chord-subset enumeration, extensional bridge \texttt{mem\_\allowbreak triangulationsFinset\_\allowbreak iff}, \texttt{UInt64} bitmask bijection \texttt{triMasksEquiv} ($n \le 12$, where $n(n-3)/2 \le 54 < 64$), single-pass Catalan and ear-star cardinality checks, and the proof of \texttt{ambientTriangulations\_\allowbreak spec\_\allowbreak and\_\allowbreak card}.
+  \item \texttt{KalaiMeagher/\allowbreak Companions.lean}: unselected companion lemmas (\texttt{KalaiMeagher.\allowbreak Audit}) proving definitional equivalence with \texttt{open-math-agents}, absence of $\mathbb{N}$-truncation artifacts for $n \le 3$, vacuity of \texttt{IsNonTrivial\allowbreak Intersecting} at $n = 4, 5$, witness attainment $\HM(6) \ge 4$, singleton disjoint-set non-degeneracy, $\omega_f(G_4) = 1$, and strict rational gaps $C_{n-3} < \omega_f(G_n)$ for $5 \le n \le 8$.
+  \item \texttt{KalaiMeagher/\allowbreak CertTree.lean} and \texttt{KalaiMeagher/\allowbreak Fast\allowbreak Soundness.lean}: structural balanced lookup trees (\texttt{IdxTree} and \texttt{FastTree}) for $O(\log M)$ pure-kernel indexing, $2$-generator dihedral $D_n$ orbit-peeling invariance (Lemma~\ref{lem:peeling}), and soundness theorems for both the \texttt{Static\allowbreak Node}/\allowbreak\texttt{HmNode} verifiers and the $60$-bit binary-split \texttt{Fast\allowbreak Node}/\allowbreak\texttt{HmFast\allowbreak Node} subgoal and orbit-chunk verifiers (Lemma~\ref{lem:ekr-tree} and \texttt{foldAnd\allowbreak Fast} / \texttt{cand\allowbreak Disjoint\allowbreak Mask} pruning).
+  \item \texttt{Kalai\allowbreak Meagher/\allowbreak Fractional\allowbreak Clique.\allowbreak lean}: structural lookup trees (\texttt{Lp\allowbreak Idx\allowbreak Tree}), integer branch-and-bound primal verification with cleared denominators over pairwise mask-disjoint subsets, and weak LP duality soundness (Lemma~\ref{lem:lp-duality}) for \texttt{Is\allowbreak Mask\allowbreak Fractional\allowbreak Clique}.
+  \item \texttt{KalaiMeagher/\allowbreak Bridge.lean}: soundness bridge theorems connecting the Boolean bitmask verifiers over \texttt{triMasks}\;$n$ to the \texttt{Finset} predicates in \texttt{Challenge.\allowbreak lean}.
+  \item \texttt{KalaiMeagher/\allowbreak CertData\allowbreak Small.lean}: Mathlib-free $60$-bit scalar RPN decoders, binary-split tree/stage verifiers, and \texttt{decide +kernel} replay for $4 \le n \le 9$ EKR certificates, $\HM(7..8)$ certificates and witnesses, and integer-scaled primal/dual LP payloads ($5 \le n \le 8$).
+  \item \texttt{KalaiMeagher/\allowbreak CertData\allowbreak TenA.lean} and \texttt{KalaiMeagher/\allowbreak CertData\allowbreak TenB.lean}: Mathlib-free $60$-bit packed decagon ($n = 10$, $M = 1{,}430$) $D_{10}$ generator trees and \texttt{decide +kernel} replay across all $157$ binary-split subgoals ($0..79$ and $80..156$) and $44$ orbit-stage chunks ($82$ orbits, $942$ static nodes).
+  \item \texttt{KalaiMeagher/\allowbreak Certificates.lean}: certificate assembly module (\texttt{Elab.async = false}) chaining the verified subgoals, orbit-stage chunks, ear-bit checks, Hilton--Milner witnesses, and LP dual covers into $4 \le n \le 10$ EKR bounds and ear-star equality, $\HM(7) = 11$, $\HM(8) = 32$, and $\omega_f(G_5..G_8)$.
+\end{itemize}
+
+The declarations in \texttt{KalaiMeagher/\allowbreak Companions.lean} compile inside \texttt{Solution} as unselected regression locks outside \texttt{comparator.json}, whereas results marked with $^\ast$ in Table~\ref{tab:invariants} ($n = 11$ EKR and $\HM(9) \ge 107$) and dual support deletion-irreducibility are computational only and are not verified in Lean.
+
+\section{Computational methods, companion benchmarks, and reproducibility}\label{sec:comp}
+
+\subsection{Computational companions outside Lean}
+Three finite computations extend the picture beyond the Lean-verified range and are explicitly recorded as standalone computational results rather than formal theorems:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \emph{Hendecagon ($n = 11$) $D_{11}$-peeled EKR benchmark:} On $P_{11}$ ($44$ chords, $M = C_9 = 4{,}862$ triangulations, $228$ dihedral $D_{11}$-orbits), a $3{,}098$-node $D_{11}$-peeled branch-and-color tree confirms that every pairwise chord-intersecting family has cardinality at most $1{,}430 = C_8$, with $2$ ear-star orbit-representative leaves and $0$ non-ear or larger hits. While $3{,}098$ nodes is compact, its $\sim 2.5 \times 10^6$ coloring entries and $M = 4{,}862$ bitmask setup exceed the local $3.5\text{ GB}$ per-process Lean kernel memory budget, so \texttt{Challenge.lean} fixes $n \le 10$.
+  \item \emph{Enneagon ($n = 9$) Hilton--Milner lower bound:} At $n = 9$ ($M = 429$, $C_6 = 132$), a constructive single-ear near-star search produces a $107$-element non-star pairwise chord-intersecting family (exceeding the $3$-ear majority construction $3(C_5 - C_4) + C_4 = 98$), establishing $107 \le \HM(9) \le 131$; determining $\HM(9)$ exactly remains open.
+  \item \emph{Irreducibility of exported dual covers:} Using Z3 rational LP optimization and deletion checks together with exact $\mathbb{Q}$-rank computation in \texttt{verify/verify\_kalai\_meagher.py}, each exported dual cover of size $1, 5, 6, 31, 63$ ($4 \le n \le 8$) is verified to be deletion-irreducible (dropping any single disjoint set renders dual objective $\omega_f(G_n)$ infeasible) and of full column rank over $\mathbb{Q}$ under strictly positive primal weights. Global smallest dual cardinality is established by Z3 optimization for $n = 4, 5, 6$ ($1, 5, 6$); at $n = 7, 8$, unreduced LP runs can attain $\omega_f(G_n)$ with $27$ and $60$ sets, so $31$ and $63$ are certified specifically as deletion-irreducible supports.
+\end{enumerate}
+
+\subsection{Independent verification and build commands}
+The standalone verifier \texttt{verify/\allowbreak verify\_\allowbreak kalai\_\allowbreak meagher.py} uses only the Python~3 standard library (\texttt{fractions}, \texttt{gzip}, \texttt{json}, \texttt{math}, \texttt{pathlib}, \texttt{sys}) and shares zero code with the Numba/Z3 certificate generators. Reading \texttt{verify/\allowbreak certificates.json.gz}, it reconstructs \texttt{IsChord}, \texttt{Crosses}, \texttt{IsTriangulation}, and \texttt{IsEar} from scratch, checks all $7$ Catalan and ear-star counts ($4 \le n \le 10$), verifies all $15$ static certificates ($\text{EKR}(4..10)$, $\HM(6..8)$, and $\omega_f(G_4..G_8)$ across all $3, 10, 50, 392, 5{,}044$ non-empty disjoint triangulation sets), and confirms rejection of $9$ adversarial negative-control tamper tests (lowered target $C_5 - 1 = 41$, same-color intersecting pair, out-of-range color index $B = 427$ at $n = 10$, non-ear leaf chord, star HM witness, corrupted \texttt{common\_chord} prune, scaled $\omega_f = 42$ versus $133/3$, upward primal perturbation, and dropped dual support element), matching \texttt{verify/expected\_output.txt}.
+
+From the repository root, the Lean formalization and standalone checks can be reproduced via:
+\begin{verbatim}
+  lake exe cache get
+  lake build Challenge Solution
+  lake env leanchecker -v Challenge
+  lake env leanchecker -v Solution
+  python verify/verify_kalai_meagher.py
+\end{verbatim}
+
+\section{Related work and status of the problem}\label{sec:related}
+
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Problem origin and polyhedral extensions:} Gil Kalai~\cite{Kalai12} posed the diagonal-intersecting triangulation problem on MathOverflow \texttt{\#114646} on November~26, 2012, crediting independent discussion with Karen Meagher. On the same thread, Bruno Le Floch (2014) refuted a naive extension to triangulations of non-flag polytopes, Francisco Santos (2016) formulated the refinement for flag pure simplicial spheres, and Robert Frost~\cite{Frost17} (May~18, 2017) recorded the Catalan log-convexity comparison showing that ear-stars maximize cardinality among fixed-chord stars.
+  \item \emph{Associahedra and prior small-$n$ bounds:} Olarte, Santos, Spreer, and Stump~\cite{OSSS20} (*J.~Combin.\ Theory Ser.~A* \textbf{172} (2020), \textbf{105205}) proved $|\mathcal{F}| \le C_{n-3}$ mathematically for $n \le 7$ (Theorem~1.7 and Corollary~1.9) and reported an uncertified computational check of the bound for $n_{\mathrm{OSSS}} + m \le 8$, corresponding on single-polygon triangulations ($m = 1$, $n_{\mathrm{OSSS}} = n - 2$) to $n \le 9$ (pp.~2 and~5), without a published certificate or formal proof; they also constructed counterexamples to naive $2$-intersecting ($n = 7$) and $3$-intersecting ($n = 8$) strengthenings (Counterexamples~1.20--1.21).
+  \item \emph{Restricted chord-family compressions:} Leader and Tan~\cite{LeaderTan26} (\texttt{arXiv:2610.39116v1}, October~29, 2026) proved $|\mathcal{F}| \le C_{n-3}$ when triangulations intersect in chords incident to a fixed vertex, in a pairwise non-crossing chord set $D$, or in $n - 1$ ears (and $\le C_{n-3} + C_{n-5}$ across all $n$ ears), explaining why their compression operators do not extend to arbitrary interior chords.
+  \item \emph{Prior and concurrent Lean~4 formalizations:} Toru Tanaka~\cite{Tanaka26} (December~6, 2026; Palomar entry \texttt{PALOMAR-\allowbreak 2026-\allowbreak 12-\allowbreak 06-\allowbreak 000008}, GitHub repository \nolinkurl{truth-mines/ear-intersecting-triangulations} at commit \texttt{5bae80a8\allowbreak 218b2efc\allowbreak 8a67aebf\allowbreak 4c325e53\allowbreak d099900e}) formalized $|\mathcal{F}| \le C_{n-3}$ and ear-star equality for \emph{ear-intersecting} families (\texttt{IsEar\allowbreak Intersecting}) across all $n \ge 4$, leaving general diagonal intersection open. In \nolinkurl{lefttosolve2/open-math-agents}~\cite{OMA26}, \nolinkurl{statements/mo-114646.lean} (PR~\texttt{\#11636}, November~27, 2026) states the general problem with \texttt{sorry}, and \nolinkurl{reductions/mo-114646.R3.lean} (PR~\texttt{\#250422}, December~11, 2026) proves star equality at $n = 4, 5$ and $\HM(6) \le 4$, reducing the conjecture to $n \ge 7$. In \nolinkurl{google-deepmind/formal-conjectures}~\cite{FC9817}, open pull request~\texttt{\#9817} at commit \texttt{e8f2b2ef\allowbreak c628568c\allowbreak 16501838\allowbreak 22a58f0c\allowbreak 59f83124} (unmerged to \texttt{main} as of December~13, 2026) states \texttt{kalai\_\allowbreak triangulations} with \texttt{sorry}; \texttt{Challenge.lean} matches its \texttt{IsChord}, \texttt{Crosses}, \texttt{IsTriangulation}, and \texttt{kalai\_\allowbreak triangulations} signatures token-for-token under Apache-2.0 attribution.
+\end{itemize}
+
+Searched public registries, code hosts, and literature indexes as of December~13, 2026 UTC contain no prior proof or certificate for general diagonal-intersecting Kalai--Meagher at $n = 10$, no published or formal proof for $n = 8, 9$, no ear-star equality proof for $n \ge 6$, and no determination of $\HM(7) = 11$, $\HM(8) = 32$, or $\omega_f(G_5..G_8)$. Unindexed, private, or concurrent work outside searched public sources cannot be excluded, and no priority claim is made.
+
+\section{Conclusion and open problems}\label{sec:conclusion}
+
+Dihedral $D_n$ orbit peeling and witness-colored certificate trees settle the Kalai--Meagher bound and ear-star equality through the decagon in Lean~4 (and through $n = 11$ computationally), while rational primal-dual certificates demonstrate why unweighted fractional-clique and standard unweighted spectral relaxations exceed $C_{n-3}$ for $n \ge 5$. Three natural open problems emerge:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \emph{Weighted Delsarte--Hoffman matrices for all $n$:} Although $\omega_f(G_n) > C_{n-3}$ for $n \ge 5$, a non-uniformly weighted adjacency operator $W$ on $G_n$ adapted to dihedral orbit degrees could still satisfy $\lambda_{\max}(W) / (\lambda_{\max}(W) - \lambda_{\min}(W)) = C_{n-3} / C_{n-2} = (n - 1) / (4n - 10)$ if ear-stars form equitable or ratio-attaining modules.
+  \item \emph{General diagonal-intersecting bound for $n \ge 11$:} Settling $|\mathcal{F}| \le C_{n-3}$ for all $n \ge 4$ (and replaying $n = 11, 12$ in Lean via byte-packed certificate encodings) remains open.
+  \item \emph{Hilton--Milner asymptotics for polygon triangulations:} Determining $\HM(9) \in [107, 131]$ and understanding the competition between single-ear near-stars ($\{T_0\} \cup (\Star_n(e) \cap N_{G_n}(T_0))$) and $2$-of-$3$ ear-majority families ($3C_{n-4} - 2C_{n-5}$) for general $n \ge 9$ is an intriguing extremal question.
+\end{enumerate}
+
+\section*{Acknowledgements}
+
+The author thanks the maintainers of MathOverflow, Lean~4, Mathlib, Formal Conjectures, and the Palomar Registry for the open research infrastructure supporting this work.
+
+\section{Disclosure of AI assistance}\label{sec:ai}
+
+Google Antigravity (using models \texttt{gemini-4-carbon} and \texttt{gemini-4-neon}, Google DeepMind) assisted with literature and prior-art auditing, static certificate design and verification scripts, Lean~4 formalization, and manuscript preparation under the direction of Lucas Daniel Flowers. OpenAI Codex CLI (model \texttt{gpt-6.2-sol}, OpenAI) performed read-only pre-submission AI editorial review of the assembled repository package. No AI system is listed as an author, and the human author takes full responsibility for the mathematical and formal content.
+
+\section*{Code and data availability}
+
+This manuscript is co-released in the same submission repository snapshot alongside \texttt{Challenge.lean}, \texttt{Solution.lean}, \texttt{KalaiMeagher/}, \texttt{comparator.json}, \texttt{formalization.yaml}, and the standalone verifier directory \texttt{verify/} (\texttt{verify\_\allowbreak kalai\_\allowbreak meagher.py}, \texttt{certificates.\allowbreak json.gz}, and \texttt{expected\_\allowbreak output.txt}), staged for public GitHub publication at the exact submitted commit SHA in \url{https://github.com/lflowers01/kalai-meagher-triangulations} prior to Palomar intake and archived in \url{https://github.com/PalomarArchive} upon registration.
+
+\begin{thebibliography}{99}\raggedright
+
+\bibitem{FC9817}
+The Formal Conjectures Authors,
+\emph{Intersecting families of polygon triangulations (\texttt{Formal\allowbreak Conjectures/\allowbreak Arxiv/\allowbreak 2610.39116/\allowbreak Intersecting\allowbreak Triangulations.\allowbreak lean})},
+\texttt{google-\allowbreak deepmind/\allowbreak formal-\allowbreak conjectures} open pull request \texttt{\#9817} at commit \texttt{e8f2b2ef\allowbreak c628568c\allowbreak 16501838\allowbreak 22a58f0c\allowbreak 59f83124} (retrieved Dec.~13, 2026),
+\url{https://github.com/google-deepmind/formal-conjectures/pull/9817}.
+
+\bibitem{Frost17}
+R.~Frost,
+\emph{Answer \texttt{\#270134} to ``Intersecting family of triangulations''},
+MathOverflow question \texttt{\#114646} (May~18, 2017),
+\url{https://mathoverflow.net/a/270134}.
+
+\bibitem{Kalai12}
+G.~Kalai (attributing joint discussion with K.~Meagher),
+\emph{Intersecting family of triangulations},
+MathOverflow question \texttt{\#114646} (posed Nov.~26, 2012),
+\url{https://mathoverflow.net/questions/114646/intersecting-family-of-triangulations}.
+
+\bibitem{LeaderTan26}
+I.~Leader and T.~S.~Tan,
+\emph{Some results on intersecting families of triangulations},
+preprint (Oct.~29, 2026),
+\href{https://arxiv.org/abs/2610.39116v1}{arXiv:2610.39116v1}.
+
+\bibitem{Mathlib20}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, New York (2020), 367--381.
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\bibitem{OSSS20}
+J.~A.~Olarte, F.~Santos, J.~Spreer, and C.~Stump,
+\emph{The EKR property for flag pure simplicial complexes without boundary},
+J.~Combin.\ Theory Ser.~A \textbf{172} (2020), 105205.
+\href{https://doi.org/10.1016/j.jcta.2019.105205}{doi:10.1016/j.jcta.2019.105205}
+
+\bibitem{OMA26}
+Open Math Agents contributors,
+\emph{Formal statement \texttt{statements/mo-114646.lean} (PR \texttt{\#11636}, Nov.~27, 2026) and small-$n$ reduction \texttt{reductions/mo-114646.R3.lean} (PR \texttt{\#250422}, commit \texttt{3d71e3df\allowbreak bc8466a7\allowbreak c437a538\allowbreak 03ad3430\allowbreak c2887a48}; repository snapshot \texttt{f93a93fd\allowbreak 7e87e785\allowbreak be489fe8\allowbreak 1825c22e\allowbreak af51fca9}, Dec.~13, 2026)},
+\url{https://github.com/lefttosolve2/open-math-agents/tree/f93a93fd7e87e785be489fe81825c22eaf51fca9}.
+
+\bibitem{Tanaka26}
+T.~Tanaka,
+\emph{Exact Ear-Intersecting Kalai--Meagher Conjecture for Polygon Triangulations},
+Palomar Registry entry \texttt{PALOMAR-\allowbreak 2026-\allowbreak 12-\allowbreak 06-\allowbreak 000008} (v1, Dec.~6, 2026; repository \texttt{truth-\allowbreak mines/\allowbreak ear-\allowbreak intersecting-\allowbreak triangulations}, commit \texttt{5bae80a8\allowbreak 218b2efc\allowbreak 8a67aebf\allowbreak 4c325e53\allowbreak d099900e}),
+\url{https://github.com/truth-mines/ear-intersecting-triangulations/tree/5bae80a8218b2efc8a67aebf4c325e53d099900e}.
+
+\end{thebibliography}
+
+\end{document}
