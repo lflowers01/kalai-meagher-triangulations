@@ -16,7 +16,11 @@ limitations under the License.
 module
 
 /-!
-# Mathlib-Free `60`-Bit Scalar Certificate Verifiers and Replay for `4 ≤ n ≤ 9`, `HM(7..8)`, and `LP(5..8)`
+# Mathlib-Free `60`-Bit Scalar Certificate Verifiers, Replay for `4 ≤ n ≤ 9` and `HM(7..8)`, and `LP(5..8)` Payloads
+
+Stores the packed `60`-bit RPN certificate data and `decide +kernel` replay lemmas for EKR
+(`4 ≤ n ≤ 9`) and `HM(7..8)` alongside the primal/dual `LP(5..8)` payload lists (replayed via
+`decide +kernel` and `bridge_fractional_clique` in `KalaiMeagher/Certificates.lean`).
 -/
 
 @[expose] public section

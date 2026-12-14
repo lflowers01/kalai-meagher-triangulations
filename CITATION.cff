@@ -26,5 +26,5 @@ preferred-citation:
     - family-names: "Flowers"
       given-names: "Lucas Daniel"
   year: 2026
-  url: "https://github.com/lflowers01/kalai-meagher-triangulations/blob/main/paper/kalai-meagher-triangulations.pdf"
-  notes: "Co-released in paper/kalai-meagher-triangulations.pdf inside https://github.com/lflowers01/kalai-meagher-triangulations (the exact commit-pinned PDF is preserved in the submitted Git tree, and a versioned v1.0.0 release PDF URL and Zenodo DOI are minted upon Palomar archival registration)."
+  repository-code: "https://github.com/lflowers01/kalai-meagher-triangulations"
+  notes: "Co-released at paper/kalai-meagher-triangulations.pdf in the immutable Git commit snapshot of https://github.com/lflowers01/kalai-meagher-triangulations (cite the exact commit SHA; Palomar registration preserves the pinned Git source snapshot in https://github.com/PalomarArchive)."

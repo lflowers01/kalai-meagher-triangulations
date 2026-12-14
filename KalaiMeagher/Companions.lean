@@ -22,8 +22,11 @@ public import KalaiMeagher.Defs
 
 Unselected companion theorems accompanying `Solution.lean` that verify:
 1. Equivalence with locally restated diagonal/non-star formulas (`isChord_iff_oma_isDiagonal`,
-   `isNonTrivialIntersecting_iff_oma`) and absence of natural-subtraction truncation artifacts
-   for `n ≤ 3`.
+   `isNonTrivialIntersecting_iff_oma`) and absence of spurious chords or ear chords from
+   natural-subtraction truncation for `n ≤ 3` (`not_isChord_of_le_three`,
+   `not_isEar_of_le_three`; note that `∅` still satisfies `IsTriangulation n ∅` and
+   `ambientTriangulations n = {∅}` for `n = 0, 1, 2, 3`, while all polygon theorems restrict
+   to `n ≥ 4`).
 2. Exact `n = 4` chord, ear, and triangulation sets, plus absence of non-trivial intersecting
    families at `n = 4` and `n = 5` and explicit `HM(6) ≥ 4` witness attainment.
 3. Singleton disjoint-triangulation non-degeneracy (`singleton_isDisjointTriangulationSet`),

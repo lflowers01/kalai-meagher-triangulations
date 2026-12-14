@@ -8,12 +8,15 @@ project:
     28 November 2024), Gil Kalai (crediting Karen Meagher with raising the problem
     independently around the same time) asked whether every pairwise chord-intersecting
     family ℱ of triangulations of a convex n-gon has cardinality at most the Catalan
-    number C_{n-3}. Robert Frost (MathOverflow answer #270134, 18 May 2017) recorded the
-    single-chord Catalan star comparison C_d · C_{n-2-d} ≤ C_{n-3}; Olarte, Santos,
-    Spreer, and Stump (J. Combin. Theory Ser. A 172 (2020), 105205; arXiv:1710.02518v2)
-    proved the non-strict pure-EKR bound |ℱ| ≤ C_{n-3} mathematically for n ≤ 7, reported
-    an uncertified computational check through n = 9 (pp. 2 and 5), and remarked (p. 5)
-    that those computations suggested strictness without publishing a proof or certificate;
+    number C_{n-3}. Robert Frost (MathOverflow answer #270134, 18 May 2017) discussed the
+    fixed-diagonal Catalan product and log-convexity argument (displaying C_d · C_{n-d},
+    i.e., C_d · C_{n-2-d} ≤ C_{n-3} in corrected indexing, noted as already known in
+    Kalai's reply); Olarte, Santos, Spreer, and Stump (J. Combin. Theory Ser. A 172 (2020),
+    105205; arXiv:1710.02518v2) proved the non-strict pure-EKR bound |ℱ| ≤ C_{n-3}
+    mathematically for n ≤ 7, reported an uncertified computational check through n = 9
+    (before Conjecture 1.5 and before Counterexample 1.20; JCTA pp. 2 and 5, arXiv v2 pp. 3
+    and 6), and remarked (before Counterexample 1.20) that those computations suggested
+    strictness without publishing a proof or certificate;
     Leader and Tan (arXiv:2610.39116v1, October 2026) proved restricted D-intersecting
     compression bounds; Toru Tanaka (PALOMAR-2026-12-06-000008 v1, December 2026)
     formalized the all-n ear-intersecting variant (IsEarIntersecting) in Lean 4; and
@@ -65,15 +68,16 @@ sources:
       - "Christian Stump"
     id: "https://doi.org/10.1016/j.jcta.2019.105205"
     type: "paper"
-    location: "Journal of Combinatorial Theory, Series A 172 (2020), 105205 (versioned preprint https://arxiv.org/abs/1710.02518v2): Theorem 1.7, Corollary 1.9, Counterexamples 1.20–1.21, and computational remarks on pp. 2 and 5"
+    location: "Journal of Combinatorial Theory, Series A 172 (2020), 105205 (versioned preprint https://arxiv.org/abs/1710.02518v2): Theorem 1.7, Corollary 1.9, Counterexamples 1.20–1.21, and computational remarks before Conjecture 1.5 and before Counterexample 1.20 (JCTA pp. 2 and 5; arXiv v2 pp. 3 and 6)"
     relationship: "adapts"
     author_endorsement: "not-contacted"
     note: >-
       Proves non-strict pure-EKR (|ℱ| ≤ C_{n-3}) analytically for n ≤ 7 (Corollary 1.9,
       simplicial associahedra of dimension at most 3), reports an uncertified computer
       check of pure-EKR (and 2-intersecting pure-EKR) for n_OSSS + m ≤ 8 (corresponding at
-      m = 1, n_OSSS = n − 2 to n ≤ 9, pp. 2 and 5) while remarking on p. 5 that those
-      computations suggested strictness, and refutes strict 2-intersecting pure-EKR at
+      m = 1, n_OSSS = n − 2 to n ≤ 9, before Conjecture 1.5 and before Counterexample 1.20:
+      JCTA pp. 2 and 5, arXiv v2 pp. 3 and 6) while remarking before Counterexample 1.20
+      that those computations suggested strictness, and refutes strict 2-intersecting pure-EKR at
       n = 7 (Counterexample 1.20) and 3-intersecting pure-EKR at n = 8 (Counterexample
       1.21). Rather than formalizing Olarte et al.'s topological shelling argument, this
       repository independently reproves the n ≤ 7 upper bound by finite certificate
@@ -89,26 +93,30 @@ sources:
         role: "raised the problem independently around the same time, as credited in the question"
     id: "https://mathoverflow.net/questions/114646/intersecting-family-of-triangulations"
     type: "web discussion"
-    location: "Question #114646 (posed 27 November 2012, 2012-11-27T10:25:29Z; rev. 14, 28 November 2024, https://mathoverflow.net/revisions/114646/8f5662e9-0b49-4e11-a447-aea11938bef2), retrieved 13 December 2026"
+    location: "Question #114646 (posed 27 November 2012, 2012-11-27T10:25:29Z; pinned rev. 14, 28 November 2024, https://mathoverflow.net/revisions/114646/8f5662e9-0b49-4e11-a447-aea11938bef2; navigation page https://mathoverflow.net/questions/114646/intersecting-family-of-triangulations), retrieved 13 December 2026"
     relationship: "other"
     author_endorsement: "not-contacted"
     note: >-
       Primary source of the problem statement asking whether every pairwise
       diagonal-intersecting family of convex n-gon triangulations has cardinality at most
       C_{n-3}, crediting Karen Meagher with raising the problem independently around the
-      same time. Orders n ≥ 11 are not certified or formalized here.
+      same time (and recording Bruno Le Floch's 2014 non-flag counterexample and Francisco
+      Santos's 2016 conjecture for flag simplicial polytopes). Orders n ≥ 11 are not
+      certified or formalized here.
   - title: "Answer #270134 to Intersecting family of triangulations (MathOverflow question 114646)"
     authors:
       - "Robert Frost"
     id: "https://mathoverflow.net/a/270134"
     type: "web discussion"
-    location: "Answer #270134 (posted 18 May 2017, 2017-05-18T19:36:43Z; rev. 3, 24 October 2022, https://mathoverflow.net/revisions/270134/95f1de4a-1cc7-43cc-bb87-a5c8c0810b44), retrieved 13 December 2026"
+    location: "Answer #270134 (posted 18 May 2017, 2017-05-18T19:36:43Z; pinned rev. 3, 24 October 2022, https://mathoverflow.net/revisions/270134/95f1de4a-1cc7-43cc-bb87-a5c8c0810b44; navigation page https://mathoverflow.net/a/270134), retrieved 13 December 2026"
     relationship: "background"
     author_endorsement: "not-contacted"
     note: >-
-      Independently authored MathOverflow answer recording the Catalan log-convexity
-      comparison C_d · C_{n-2-d} ≤ C_{n-3} showing that ear-stars maximize cardinality
-      among fixed single-chord stars.
+      Discusses the fixed-diagonal Catalan product and log-convexity argument showing that
+      ear-stars maximize cardinality among fixed single-chord stars (the answer displays
+      C_d · C_{n-d}, corresponding to C_d · C_{n-2-d} ≤ C_{n-3} in corrected indexing for
+      1 ≤ d ≤ n − 3; Kalai noted in reply comment #670861 that the shortest-diagonal
+      observation was already known).
   - title: "On the Shannon capacity of a graph"
     authors:
       - "László Lovász"
@@ -181,8 +189,8 @@ related_formalizations:
   - id: "https://github.com/lefttosolve2/open-math-agents/tree/3a30e2cdc4a7c81b8956ecbd90bc90937dd77b01"
     relationship: "independent"
     note: >-
-      Tracked at https://lefttosolve.com/p/mo-114646 across pinned commits in
-      lefttosolve2/open-math-agents: (i) statements/mo-114646.lean (PR #11636, merge commit
+      Pinned commits in lefttosolve2/open-math-agents (navigation page
+      https://lefttosolve.com/p/mo-114646): (i) statements/mo-114646.lean (PR #11636, merge commit
       6eedfc913cdf545cdd48ba9e06d0f1d9e000ce79, 27 November 2026, @Dugongue) states the
       general conjecture with sorry; (ii) reductions/mo-114646.R1.lean (commit
       b3cc74f557d7c6c3b4f9af16df6299528156375b, 30 November 2026, @Venkat-RJ) and
@@ -231,16 +239,20 @@ status:
     chains 60-bit packed binary include/exclude FastNode and HmFastNode subgoals (using
     foldAndFast for bitwise common-chord pruning and hmAvail_finish for the HM upper bounds)
     from KalaiMeagher/CertDataSmall.lean, KalaiMeagher/CertDataTenA.lean, and
-    KalaiMeagher/CertDataTenB.lean through KalaiMeagher/FastSoundness.lean, pairs HM
-    upper bounds with checkHmWitness in KalaiMeagher/Bridge.lean (whose indexed witnesses
-    match the displayed heptagon near-star and octagon 2-of-3 ear-majority family after
-    reindexing), and establishes fractional_clique_five_to_eight via the shared-scale
-    (2, 6, 4, 12) primal/dual LP checkers checkPrimalClique and checkDualCover in
-    KalaiMeagher/FractionalClique.lean and bridge_fractional_clique in Bridge.lean; by
-    contrast, checkHmCert, HmNode, and candDisjointMask in KalaiMeagher/CertTree.lean and
-    Bridge.lean belong to an unselected reference path, and KalaiMeagher/Companions.lean
-    supplies unselected equivalences, n ≤ 3 guards, n = 4, 5 HM vacuity, HM(6) ≥ 4,
-    ω_f(G_4) = 1, and strict inequalities C_{n-3} < ω_f(G_n) on 5 ≤ n ≤ 8. Outside Lean,
+    KalaiMeagher/CertDataTenB.lean (generated offline from verify/certificates.json.gz by
+    author-run scripts, while Lean verifies all required 2-generator symmetry and branch
+    conditions directly) through KalaiMeagher/FastSoundness.lean, pairs HM upper bounds with
+    checkHmWitness in KalaiMeagher/Bridge.lean (whose indexed witnesses match the displayed
+    heptagon near-star and octagon 2-of-3 ear-majority family after reindexing), and
+    establishes fractional_clique_five_to_eight in KalaiMeagher/Certificates.lean (lines
+    617–650) by replaying the shared-scale (2, 6, 4, 12) primal/dual LP checkers
+    checkPrimalClique and checkDualCover (KalaiMeagher/FractionalClique.lean) on payloads
+    stored in KalaiMeagher/CertDataSmall.lean and applying bridge_fractional_clique
+    (Bridge.lean); by contrast, checkHmCert, HmNode, and candDisjointMask in
+    KalaiMeagher/CertTree.lean and Bridge.lean belong to an unselected reference path, and
+    KalaiMeagher/Companions.lean supplies unselected equivalences, n ≤ 3 chord/ear
+    truncation guards, n = 4, 5 HM vacuity, HM(6) ≥ 4, ω_f(G_4) = 1, and strict
+    inequalities C_{n-3} < ω_f(G_n) on 5 ≤ n ≤ 8. Outside Lean,
     bundled Python stdlib verify/verify_kalai_meagher.py (for which verify/expected_output.txt
     is a reference stdout transcript not read by the checker) checks 4 ≤ n ≤ 10 Catalan
     and ear-star counts, all 15 static JSON certificates in verify/certificates.json.gz,
@@ -315,17 +327,23 @@ automation:
       models:
         - "gemini-4-carbon"
         - "gemini-4-neon"
-        - "gpt-6.2-sol"
-      framework: "Google Antigravity (T3 Code) and OpenAI Codex CLI"
+      framework: "Google Antigravity (T3 Code)"
       tool_setup: >-
         Under the direction of Lucas Daniel Flowers, Google Antigravity running in T3 Code on
         Windows used gemini-4-carbon for literature/registry searches, offline Numba/Z3
-        certificate exporter scripts and the bundled Python stdlib checker, Lean 4 (v4.36.0)
-        formalization, manuscript drafting, and isolated read-only subagent definitional and
-        non-vacuity audits of Challenge.lean; used gemini-4-neon for a read-only pre-commitment
-        literature cross-check, minor manuscript prose edits, and read-only consistency and
-        rendered-PDF visual layout checks; and used OpenAI Codex CLI (gpt-6.2-sol, read-only
-        sandbox) for pre-submission automated editorial review against Palomar policy.
+        certificate exporter and packing scripts, the bundled Python stdlib checker, Lean 4
+        (v4.36.0) formalization, manuscript drafting, and isolated read-only subagent
+        definitional and non-vacuity audits of Challenge.lean; and used gemini-4-neon for a
+        read-only pre-commitment literature cross-check, minor manuscript prose edits, and
+        read-only consistency and rendered-PDF visual layout checks.
+    - method: "agent"
+      models:
+        - "gpt-6.2-sol"
+      framework: "OpenAI Codex CLI"
+      tool_setup: >-
+        Under the direction of Lucas Daniel Flowers, OpenAI Codex CLI (gpt-6.2-sol, medium
+        reasoning effort, read-only sandbox) performed pre-submission automated editorial
+        review rounds against Palomar policy.
   notes: >-
     AI assistance was material across literature auditing, certificate construction, Lean 4
     formalization, manuscript drafting, and pre-submission automated review. Lucas Daniel
@@ -358,20 +376,32 @@ fidelity:
     c = (0, 0) : ℕ × ℕ vacuously satisfies ∀ T ∈ ∅, c ∈ T, contradicting
     ¬ ∃ c, ∀ T ∈ ℱ, c ∈ T; this equivalence and the diagonal formula equivalence are
     proved in KalaiMeagher/Companions.lean (isNonTrivialIntersecting_iff_oma and
-    isChord_iff_oma_isDiagonal).
-    (3) Selected theorem scope versus manuscript corollaries and packed proof path:
+    isChord_iff_oma_isDiagonal). For n ≤ 3, IsChord n c and IsEar n c are uninhabited
+    (excluding ℕ-subtraction truncation chords and ears), whereas because n − 3 = 0 in ℕ
+    for n = 0, 1, 2, 3, the empty set ∅ satisfies IsTriangulation n ∅ and belongs to
+    ambientTriangulations n for n = 0, 1, 2, 3 (the n = 3 instance is the ordinary
+    empty-diagonal triangle while n = 0, 1, 2 arise from ℕ-subtraction truncation, and
+    IsIntersectingFamily n ℱ still forces ℱ = ∅ for n ≤ 3 since (∅ ∩ ∅).Nonempty is
+    false); all polygon theorems in Challenge.lean and Solution.lean explicitly require
+    4 ≤ n.
+    (3) Selected theorem scope versus manuscript remarks and packed proof path:
     ambientTriangulations_spec_and_card states existence of an attaining ear-star (universal
     ear-star cardinality is an internal lemma in Enumeration.lean); hilton_milner_seven and
     hilton_milner_eight state existential non-star attainment via checkHmWitness (whose
     indexed witnesses match the displayed heptagon near-star and octagon 2-of-3 ear-majority
     family after reindexing, while the opposite constructions at n = 7, 8 are additional
     manuscript examples); and fractional_clique_five_to_eight states exact values 5/2, 6,
-    63/4, 133/3 via shared-scale (2, 6, 4, 12) primal/dual checkers in FractionalClique.lean
-    (strict inequalities C_{n-3} < ω_f(G_n) are unselected lemmas in Companions.lean, gap
-    magnitudes 1/2, 1, 7/4, 7/3 are arithmetic consequences, and integer-rounding and C_5
-    spectral remarks are informal corollaries). On the selected proof path, Certificates.lean
-    and FastSoundness.lean replay 60-bit packed binary FastNode/HmFastNode subgoals
-    (foldAndFast and hmAvail_finish) and 2-generator permutation/orbit stages rather than
+    63/4, 133/3, replayed in Certificates.lean (lines 617–650) via shared-scale (2, 6, 4,
+    12) primal/dual checkers in FractionalClique.lean on payloads stored in
+    CertDataSmall.lean (strict inequalities C_{n-3} < ω_f(G_n) are unselected lemmas in
+    Companions.lean, gap magnitudes 1/2, 1, 7/4, 7/3 are arithmetic consequences,
+    integer-rounding consequences are informal remarks, and the pentagon Shannon capacity
+    and theta value ϑ(C_5) = √5 are separately cited from Lovász, 1979, Theorem 2 rather
+    than corollaries of fractional_clique_five_to_eight). On the selected proof path,
+    Certificates.lean and FastSoundness.lean replay 60-bit packed binary FastNode/HmFastNode
+    subgoals (foldAndFast and hmAvail_finish) and 2-generator permutation/orbit stages
+    (generated offline by author-run packing scripts from verify/certificates.json.gz,
+    with Lean verifying all required symmetry and branch hypotheses directly) rather than
     CertTree.lean's unselected reference path (checkHmCert, HmNode, candDisjointMask).
     (4) Non-Lean computations and author-reported offline runs: Bundled Python stdlib
     verify/verify_kalai_meagher.py checks 4 ≤ n ≤ 10 Catalan/ear-star counts, the 15 static
@@ -410,9 +440,10 @@ alignment:
     - source: >-
         Specification equivalence with ambientTriangulations n, Catalan triangulation count
         |𝒯_n| = C_{n-2}, and existence of an intersecting ear-star attaining C_{n-3} for
-        4 ≤ n ≤ 10 (companion manuscript Theorem 1.1).
+        4 ≤ n ≤ 10 (companion manuscript Theorem 1.1; declared in KalaiMeagher.Enumeration
+        and re-exported by Solution as the comparator.json entry point).
       lean: "KalaiMeagher.ambientTriangulations_spec_and_card"
-      module: "Solution"
+      module: "KalaiMeagher.Enumeration"
       status: "proved"
     - source: >-
         Kalai–Meagher upper bound (MathOverflow #114646; companion manuscript Theorem 1.2):
