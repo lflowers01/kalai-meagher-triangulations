@@ -21,8 +21,9 @@ public import KalaiMeagher.Defs
 # Companion Equivalences, Small-`n` Locks, and Baseline Witnesses
 
 Unselected companion theorems accompanying `Solution.lean` that verify:
-1. Upstream diagonal equivalence (`isChord_iff_oma_isDiagonal`) and absence of natural-subtraction
-   truncation artifacts for `n ≤ 3`.
+1. Equivalence with locally restated diagonal/non-star formulas (`isChord_iff_oma_isDiagonal`,
+   `isNonTrivialIntersecting_iff_oma`) and absence of natural-subtraction truncation artifacts
+   for `n ≤ 3`.
 2. Exact `n = 4` chord, ear, and triangulation sets, plus absence of non-trivial intersecting
    families at `n = 4` and `n = 5` and explicit `HM(6) ≥ 4` witness attainment.
 3. Singleton disjoint-triangulation non-degeneracy (`singleton_isDisjointTriangulationSet`),
@@ -38,8 +39,9 @@ namespace KalaiMeagher.Audit
 
 /-! ## 1. Upstream Diagonal Equivalence and Small-`n` Truncation Locks -/
 
-/-- Pointwise equivalence between `IsChord` (matching `formal-conjectures` PR #9817) and
-`OMA.S_mo_114646.IsDiagonal` across all `n : ℕ` and `c : ℕ × ℕ`. -/
+/-- Pointwise logical equivalence between `IsChord` and the locally restated diagonal formula
+`c.1 < c.2 ∧ c.2 < n ∧ c.1 + 1 ≠ c.2 ∧ ¬ (c.1 = 0 ∧ c.2 = n - 1)` used in
+`open-math-agents` (`statements/mo-114646.lean`, not imported as a Lean dependency). -/
 theorem isChord_iff_oma_isDiagonal (n : ℕ) (c : ℕ × ℕ) :
     IsChord n c ↔ (c.1 < c.2 ∧ c.2 < n ∧ c.1 + 1 ≠ c.2 ∧ ¬ (c.1 = 0 ∧ c.2 = n - 1)) := by
   rcases c with ⟨a, b⟩
@@ -173,8 +175,9 @@ theorem not_isNonTrivialIntersecting_empty (n : ℕ) : ¬ IsNonTrivialIntersecti
   intro h
   exact Finset.not_nonempty_empty h.2.1
 
-/-- Equivalence with `OMA.R_mo_114646_R3`'s formulation omitting explicit `ℱ.Nonempty` (since
-`ℕ × ℕ` is inhabited by `(0, 0)`, so `∀ T ∈ ∅, (0, 0) ∈ T` holds vacuously). -/
+/-- Logical equivalence between `IsNonTrivialIntersecting` and the locally restated formulation
+omitting explicit `ℱ.Nonempty` (as in `open-math-agents` `reductions/mo-114646.R3.lean`, not
+imported here; `ℕ × ℕ` is inhabited by `(0, 0)`, so `∀ T ∈ ∅, (0, 0) ∈ T` holds vacuously). -/
 theorem isNonTrivialIntersecting_iff_oma {n : ℕ} {ℱ : Finset (Finset (ℕ × ℕ))} :
     IsNonTrivialIntersecting n ℱ ↔
       (IsIntersectingFamily n ℱ ∧ ¬ ∃ c, ∀ T ∈ ℱ, c ∈ T) := by

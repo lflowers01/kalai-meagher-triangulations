@@ -187,9 +187,9 @@ theorem bridge_ekr_le (n : ℕ) (hn : n ≤ 12)
   exact ekrCert_card_le (triMasks n) earBits perms (catalan (n - 3)) stages hCert
     (familyIdxFinset ℱ) (familyIdxFinset_inter hlen hint)
 
-/-- Computable verifier checking that each `b ∈ earBits` indexes an in-range chord
-`(chordsList n)[b]!` satisfying `isEarBool n`, whose bit `b` in `(triMasks n)[v.1]` matches
-chord membership `(chordsList n)[b]! ∈ decodeMask n (triMasks n)[v.1]`. -/
+/-- Computable verifier checking that each `b ∈ earBits` satisfies `b < (chordsList n).length`
+and `isEarBool n (chordsList n)[b]!`; bit-to-chord membership for `triMasks n` is proved
+separately in `checkEarBits_spec`. -/
 def checkEarBits (n : ℕ) (earBits : List ℕ) : Bool :=
   let cs := chordsList n
   earBits.all fun b => Nat.blt b cs.length && isEarBool n cs[b]!

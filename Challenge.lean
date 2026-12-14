@@ -2,6 +2,14 @@
 Copyright 2026 The Formal Conjectures Authors.
 Copyright 2026 Lucas Daniel Flowers.
 
+Modifications (Apache-2.0 Section 4(b)): Adapted by Lucas Daniel Flowers (December 2026) from
+`FormalConjectures/Arxiv/2610.39116/IntersectingTriangulations.lean` (`google-deepmind/formal-conjectures`
+PR #9817, commit `e8f2b2efc628568c1650183822a58f0c59f83124`): moved into namespace `KalaiMeagher`,
+added `IsEar`, `IsEarStar`, `IsIntersectingFamily`, `IsNonTrivialIntersecting`,
+`IsDisjointTriangulationSet`, `ambientTriangulations`, `IsFractionalClique`, and
+`HasFractionalCliqueNumber`, specialized the Kalai-Meagher bound to `4 ≤ n ≤ 10` with renamed
+theorem and family binders, and added five companion theorem targets.
+
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
@@ -27,23 +35,23 @@ public import Mathlib.Data.Finset.Prod
 # Challenge: Intersecting Families of Convex Polygon Triangulations (MathOverflow 114646)
 
 *Primary sources of problem statement and prior bounds:*
-* Gil Kalai (attributing joint discussion with Karen Meagher),
+* Gil Kalai (crediting Karen Meagher with raising the problem independently around the same time),
   [MathOverflow question 114646](https://mathoverflow.net/questions/114646/intersecting-family-of-triangulations)
-  (posed November 26, 2012): asks whether every family of triangulations of a convex `n`-gon
-  in which every two triangulations share at least one interior diagonal has cardinality at
-  most the Catalan number `C_{n-3}`.
+  (posed November 27, 2012, `2012-11-27T10:25:29Z`): asks whether every family of triangulations
+  of a convex `n`-gon in which every two triangulations share at least one interior diagonal has
+  cardinality at most the Catalan number `C_{n-3}`.
 * Jorge Olarte, Francisco Santos, Jonathan Spreer, and Christian Stump,
   *The EKR property for flag pure simplicial complexes without boundary*,
   *J. Combin. Theory Ser. A* **172** (2020), **105205**
   (`DOI: 10.1016/j.jcta.2019.105205`; `arXiv:1710.02518v2`): proves the bound `|ℱ| ≤ C_{n-3}`
   mathematically for `n ≤ 7` (Corollary 1.9) and reports an uncertified computer check for
   `n ≤ 9` (pp. 2 and 5).
-* Upstream formal statement alignment: `IsChord`, `Crosses`, `IsTriangulation`, and the
-  `kalai_triangulations` signature match
-  `google-deepmind/formal-conjectures` open PR `#9817`
+* Upstream formal statement relationship: the bodies of `IsChord`, `Crosses`, and
+  `IsTriangulation` match `google-deepmind/formal-conjectures` open PR `#9817`
   (`FormalConjectures/Arxiv/2610.39116/IntersectingTriangulations.lean` at commit
-  `e8f2b2efc628568c1650183822a58f0c59f83124`, unmerged to `main` as of December 13, 2026)
-  token-for-token.
+  `e8f2b2efc628568c1650183822a58f0c59f83124`, unmerged to `main` as of December 13, 2026),
+  while `kalai_triangulations_le_ten` renames the namespace, theorem, and family binder and
+  restricts `n` via `h10 : n ≤ 10`.
 
 This module states six theorem targets for `4 ≤ n ≤ 10` and companion extremal invariants:
 1. `ambientTriangulations_spec_and_card` — membership equivalence with `IsTriangulation n`,
@@ -161,7 +169,7 @@ theorem hilton_milner_eight :
       ∃ ℱ, IsNonTrivialIntersecting 8 ℱ ∧ ℱ.card = 32 := sorry
 
 /-- Fractional clique numbers of the diagonal-intersection graphs of `n`-gon triangulations
-for `5 ≤ n ≤ 8` (`5 / 2`, `6`, `63 / 4`, and `133 / 3`, each exceeding `catalan (n - 3)`). -/
+for `5 ≤ n ≤ 8`: `5 / 2`, `6`, `63 / 4`, and `133 / 3`. -/
 theorem fractional_clique_five_to_eight :
     HasFractionalCliqueNumber 5 (5 / 2) ∧
       HasFractionalCliqueNumber 6 6 ∧

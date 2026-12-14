@@ -2,6 +2,12 @@
 Copyright 2026 The Formal Conjectures Authors.
 Copyright 2026 Lucas Daniel Flowers.
 
+Modifications (Apache-2.0 Section 4(b)): Adapted theorem signature for
+`kalai_triangulations_le_ten` by Lucas Daniel Flowers (December 2026) from
+`FormalConjectures/Arxiv/2610.39116/IntersectingTriangulations.lean` (`google-deepmind/formal-conjectures`
+PR #9817, commit `e8f2b2efc628568c1650183822a58f0c59f83124`), specializing `n` to `4 ≤ n ≤ 10`
+in namespace `KalaiMeagher` and adding proofs of all six target theorems in `Challenge.lean`.
+
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
@@ -79,7 +85,7 @@ theorem hilton_milner_eight :
   hm_eight_proved
 
 /-- Fractional clique numbers of the diagonal-intersection graphs of `n`-gon triangulations
-for `5 ≤ n ≤ 8` (`5 / 2`, `6`, `63 / 4`, and `133 / 3`, each exceeding `catalan (n - 3)`). -/
+for `5 ≤ n ≤ 8`: `5 / 2`, `6`, `63 / 4`, and `133 / 3`. -/
 theorem fractional_clique_five_to_eight :
     HasFractionalCliqueNumber 5 (5 / 2) ∧
       HasFractionalCliqueNumber 6 6 ∧

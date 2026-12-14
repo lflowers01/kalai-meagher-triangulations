@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this formalization or paper, please cite it as below."
+message: "If you use this formalization or companion manuscript, please cite it as below."
 title: "Intersecting Families of Convex Polygon Triangulations Through the Decagon, Hilton-Milner Bounds, and Fractional-Clique Obstructions (MathOverflow 114646)"
 type: software
 version: "1.0.0"
@@ -26,5 +26,5 @@ preferred-citation:
     - family-names: "Flowers"
       given-names: "Lucas Daniel"
   year: 2026
-  url: "https://github.com/lflowers01/kalai-meagher-triangulations"
-  notes: "Co-released in paper/kalai-meagher-triangulations.pdf inside this repository snapshot (staged locally for public GitHub release at https://github.com/lflowers01/kalai-meagher-triangulations at the submitted commit SHA prior to Palomar intake)."
+  url: "https://github.com/lflowers01/kalai-meagher-triangulations/blob/main/paper/kalai-meagher-triangulations.pdf"
+  notes: "Co-released in paper/kalai-meagher-triangulations.pdf inside https://github.com/lflowers01/kalai-meagher-triangulations (the exact commit-pinned PDF is preserved in the submitted Git tree, and a versioned v1.0.0 release PDF URL and Zenodo DOI are minted upon Palomar archival registration)."

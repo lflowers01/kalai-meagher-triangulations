@@ -2,6 +2,14 @@
 Copyright 2026 The Formal Conjectures Authors.
 Copyright 2026 Lucas Daniel Flowers.
 
+Modifications (Apache-2.0 Section 4(b)): Adapted by Lucas Daniel Flowers (December 2026) from
+`FormalConjectures/Arxiv/2610.39116/IntersectingTriangulations.lean` (`google-deepmind/formal-conjectures`
+PR #9817, commit `e8f2b2efc628568c1650183822a58f0c59f83124`): moved `IsChord`, `Crosses`, and
+`IsTriangulation` into namespace `KalaiMeagher`, and added `IsEar`, `IsEarStar`,
+`IsIntersectingFamily`, `IsNonTrivialIntersecting`, `IsDisjointTriangulationSet`,
+`ambientTriangulations`, `IsFractionalClique`, `HasFractionalCliqueNumber`, constructive
+`Decidable` instances, and basic structural lemmas.
+
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
@@ -27,9 +35,9 @@ public import Mathlib.Data.Finset.Prod
 # Convex Polygon Chords, Triangulations, and Ear-Stars
 
 Core combinatorial definitions for intersecting families of triangulations of a convex `n`-gon
-with vertices `0, …, n - 1`, aligned token-for-token with `Challenge.lean` and
-`FormalConjectures/Arxiv/2610.39116/IntersectingTriangulations.lean`
-(`e8f2b2efc628568c1650183822a58f0c59f83124`).
+with vertices `0, …, n - 1`, matching `Challenge.lean` (with `IsChord`, `Crosses`, and
+`IsTriangulation` adapted from `FormalConjectures/Arxiv/2610.39116/IntersectingTriangulations.lean`
+at commit `e8f2b2efc628568c1650183822a58f0c59f83124`).
 
 Constructive `Decidable` instances for `IsChord`, `Crosses`, `IsTriangulation`, and `IsEar` are
 provided here; `Decidable (IsEarStar n e ℱ)` is provided in `KalaiMeagher.Enumeration` via the
